@@ -73,18 +73,15 @@ def spread(rgba, alpha):
     return np.where(solid[..., None], rgba, rgba[near[0], near[1]])
 
 
-def stand(painting, old):
-    """Put a painting where the old object stood: same middle, same width, cut off by the bottom edge."""
+def stand(painting):
+    """Match the studio's 680 px plinth and bottom crop on every print."""
     art = painting.convert("RGBA")
     art = art.crop(art.getchannel("A").point(lambda a: 255 * (a > 12)).getbbox())
-    left, top, right, bottom = old.getchannel("A").point(lambda a: 255 * (a > 12)).getbbox()
-    scale = (right - left) / art.width
-    if art.height * scale < bottom - top:   # shorter than before is fine, but not much shorter
-        scale = min((bottom - top) / art.height, scale * 1.08)
-    scale = min(scale, (H - 30) / art.height)
+    # Measuring the last WebP feeds rounding and soft edge pixels back into the next run.
+    scale = min(680 / art.width, (H - 30) / art.height)
     art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
     page = Image.new("RGBA", (W, H))
-    page.paste(art, ((left + right - art.width) // 2, bottom - art.height))
+    page.paste(art, ((W - art.width) // 2, H - art.height))
     return page
 
 
@@ -92,7 +89,7 @@ def object_layers(set_id, slot):
     name = f"{set_id}_{slot:02d}"
     painted = ROOT / f"art/objects/{name}.png"
     if painted.exists():
-        color = stand(Image.open(painted), Image.open(CARDS / f"object_{name}.webp").convert("RGBA"))
+        color = stand(Image.open(painted))
     else:
         color = Image.open(STUDIO / f"{name}_color.png").convert("RGBA").resize((W, H), Image.LANCZOS)
     pixels = np.asarray(color).astype(np.float32)
@@ -395,13 +392,20 @@ def sticker():
 <text x="200" y="44" text-anchor="middle" font-family="Condensed" font-size="28" letter-spacing="9" fill="#3a1206">SOLD</text></svg>"""
 
 
-def packs(page):
+def packs(page, art_only=False):
     for entry in SETS:
         shoot(page, 768, 1152, pack(entry["id"]), ART / f"pack_{entry['id']}.webp")
-        for layer in ("scene", "hero", "title"):
+        for layer in (("scene", "hero") if art_only else ("scene", "hero", "title")):
             shoot(page, 1400, 470, panel(entry["id"], layer), ART / f"panel_{entry['id']}_{layer}.webp", clear=layer != "scene")
-        shoot(page, 1344, 200, lip(entry["id"]), ART / f"lip_{entry['id']}.webp")
-    shoot(page, W, H, card_back(), ART / "back.webp")
+        if not art_only:
+            shoot(page, 1344, 200, lip(entry["id"]), ART / f"lip_{entry['id']}.webp")
+    back = ROOT / "art/back.png"
+    if back.exists():
+        ImageOps.fit(Image.open(back).convert("RGB"), (W, H), Image.LANCZOS).save(ART / "back.webp", quality=94, method=5)
+    else:
+        shoot(page, W, H, card_back(), ART / "back.webp")
+    if art_only:
+        return
     shoot(page, 800, 1110, sleeve(), ART / "sleeve.webp", clear=True)
     shoot(page, 400, 240, sticker(), ART / "sticker.webp", clear=True)
     shoot(page, 900, 1200, binder_cover(), ART / "binder.webp", (600, 800))
@@ -428,5 +432,5 @@ if __name__ == "__main__":
             for kind in RARITY:
                 shoot(page, W, H, frame(kind), CARDS / f"frame_{kind}.webp", clear=True)
         if what in ("all", "packs", "art"):
-            packs(page)
+            packs(page, art_only=what == "art")
         browser.close()

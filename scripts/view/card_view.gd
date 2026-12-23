@@ -9,6 +9,7 @@ var size := SIZE
 ## Pitch and yaw in radians. A yaw of PI shows the back.
 var turn := Vector2.ZERO
 var tilt := Vector2.ZERO
+var light_shift := Vector2.ZERO
 var curl := 0.0
 ## How far off the table it is, which moves and softens its shadow.
 var height := 10.0
@@ -64,6 +65,7 @@ func apply() -> void:
 	_face.set_shader_parameter("turn", turn)
 	# Leaning the card moves the light on it as well as leaning the phone does.
 	_face.set_shader_parameter("tilt", (tilt + Vector2(turn.y, -turn.x) * 1.5).limit_length(1.6))
+	_face.set_shader_parameter("light_shift", light_shift)
 	_face.set_shader_parameter("curl", curl)
 	_face.set_shader_parameter("dim", dim)
 	_face.set_shader_parameter("flash", flash)

@@ -7,4 +7,7 @@ GODOT_BIN=${GODOT_BIN:-$PWD/.tools/4.8-stable/darwin/Godot.app/Contents/MacOS/Go
 script=$1; shift
 printf '[gd_scene load_steps=2 format=3]\n[ext_resource type="Script" path="res://tools/%s.gd" id="1"]\n[node name="Root" type="Node"]\nscript = ExtResource("1")\n' "$script" > "scenes/_shot_$script$$.tscn"
 trap 'rm -f "scenes/_shot_$script$$.tscn"' EXIT
-"$GODOT_BIN" --quit-after "${FRAMES:-3000}" --path . --resolution "${SIZE:-720x1560}" "res://scenes/_shot_$script$$.tscn" -- "$@" 2>&1 | grep -vE "^(Godot Engine|OpenGL|$)" || true
+status=0
+output=$("$GODOT_BIN" --quit-after "${FRAMES:-3000}" --path . --resolution "${SIZE:-720x1560}" "res://scenes/_shot_$script$$.tscn" -- "$@" 2>&1) || status=$?
+printf '%s\n' "$output" | grep -vE "^(Godot Engine|OpenGL|$)" || true
+exit "$status"

@@ -196,12 +196,15 @@ def pack_icon():
     whole.save(art / "app_icon.png")
 
 
-def pack():
+def pack(jars_only=False):
     from PIL import Image
     art = ROOT / "assets/art"
-    pack_icon()
-    for name in [f"jar_{n}" for n in range(6)] + ["binder_shut"]:
+    for name in [f"jar_{n}" for n in range(6)]:
         Image.open(OUT / f"{name}.png").save(art / f"{name}.webp", quality=92, method=5)
+    if jars_only:
+        return
+    pack_icon()
+    Image.open(OUT / "binder_shut.png").save(art / "binder_shut.webp", quality=92, method=5)
     sheet = Image.new("RGBA", (8 * 128, 128))
     for n in range(8):
         sheet.paste(Image.open(OUT / f"coin_{n}.png").resize((128, 128), Image.LANCZOS), (n * 128, 0))
@@ -226,4 +229,4 @@ if __name__ == "__main__":
     elif "icon" in sys.argv:
         pack_icon()
     else:
-        pack()
+        pack(jars_only="jar" in sys.argv)

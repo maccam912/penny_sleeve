@@ -14,6 +14,7 @@ uniform sampler2D reverse : source_color, filter_linear_mipmap;
 uniform vec2 card_size = vec2(480.0, 672.0);
 uniform vec2 turn = vec2(0.0);      // pitch and yaw, in radians
 uniform vec2 tilt = vec2(0.0);      // where the light and the eye are, -1 to 1
+uniform vec2 light_shift = vec2(0.0); // sliding under the light without changing parallax
 uniform float curl = 0.0;           // bends the card away from the thumb
 uniform int rarity = 0;             // Common, Rare, Shiny, Full Bleed, Gold
 uniform float dim = 1.0;            // 1 is fully lit
@@ -49,6 +50,11 @@ vec3 rainbow(float phase) {
 	return 0.5 + 0.5 * cos(6.28318 * (phase + vec3(0.0, 0.33, 0.67)));
 }
 
+// A signed distance can be negative. pow(x, 2.0) is undefined there on GLES.
+float highlight(float distance_to_light) {
+	return exp(-distance_to_light * distance_to_light);
+}
+
 vec4 inside(sampler2D picture, vec2 uv, float lod) {
 	vec4 c = textureLod(picture, uv, lod);
 	vec2 edge = step(vec2(0.0), uv) * step(uv, vec2(1.0));
@@ -64,7 +70,7 @@ void fragment() {
 	vec3 color;
 	if (side < 0.0) {
 		color = texture(reverse, vec2(1.0 - uv.x, uv.y)).rgb;
-		float sheen = exp(-pow((uv.x * 0.7 + uv.y * 0.5 - 0.6 - tilt.x * 0.5) / 0.16, 2.0));
+		float sheen = highlight((uv.x * 0.7 + uv.y * 0.5 - 0.6 - tilt.x * 0.5) / 0.16);
 		color += sheen * 0.07 + flash * 0.3;
 	} else {
 		vec2 eye = tilt * depth;
@@ -77,20 +83,33 @@ void fragment() {
 		vec2 far = 0.5 + (uv - 0.5) * vec2(0.8333, 0.8333) + eye * vec2(0.062, 0.045);
 		color = texture(backdrop, far).rgb;
 
-		// Where the light falls on the foil.
-		vec4 pattern = texture(foil, uv * vec2(1.0, 1.4) * 1.15);
-		vec2 facet = pattern.rg * 2.0 - 1.0;
-		float phase = dot(facet, eye) * 1.15 + dot(uv, vec2(0.75, 1.05)) * 1.3 + (eye.x + eye.y) * 0.9;
-		float band = exp(-pow((dot(uv - 0.5, vec2(0.80, 0.60)) - eye.x * 0.55 - eye.y * 0.35) / 0.20, 2.0));
-		float band2 = exp(-pow((dot(uv - 0.5, vec2(0.80, 0.60)) - eye.x * 0.55 - eye.y * 0.35 + 0.62) / 0.13, 2.0)) * 0.7;
-		float catch_light = pow(0.5 + 0.5 * dot(facet, normalize(vec2(cos(eye.x * 5.0 + 0.8), sin(eye.y * 5.0 + 0.8)))), 4.0);
-		vec3 spectrum = rainbow(phase);
-		if (rarity == 4) {
-			spectrum = mix(vec3(1.0, 0.72, 0.22), vec3(1.0, 0.95, 0.72), 0.5 + 0.5 * sin(phase * 6.28318));
+		// Two reflected strip lights. The local slope follows the bend in vertex().
+		vec2 p = uv - 0.5;
+		vec2 angle = tilt + light_shift + curl * vec2(2.8 * p.x + 0.7 * p.y, 0.5 * p.x);
+		float sweep = dot(p, vec2(0.80, 0.60)) - dot(angle, vec2(0.55, 0.35));
+		float band = highlight(sweep / 0.19);
+		float band2 = highlight((sweep + 0.62) / 0.13) * 0.7;
+		vec3 spectrum = vec3(0.0);
+		vec3 shine = vec3(0.0);
+		if (foiled) {
+			// The foil map stores groove directions and sparkle density. The light
+			// travels over those fixed grooves, changing their hue and brightness.
+			vec3 pattern = texture(foil, uv * vec2(1.0, 1.4) * 1.15).rgb;
+			vec2 facet = pattern.rg * 2.0 - 1.0;
+			vec2 ray = angle - p * vec2(0.68, 0.95);
+			float incidence = dot(ray, facet);
+			float phase = 0.24 + 0.85 * incidence - 1.45 * sweep + 0.38 * ray.y;
+			if (rarity == 4) {
+				spectrum = mix(vec3(1.0, 0.58, 0.12), vec3(1.0, 0.96, 0.76), 0.5 + 0.5 * sin(phase * 6.28318));
+			} else {
+				spectrum = rainbow(phase);
+			}
+			float reflection = highlight((incidence - 0.18) / 0.24);
+			float glint = highlight((incidence + 0.18 * sweep - 0.12) / 0.085);
+			float glitter = pattern.b * pattern.b * glint;
+			shine = spectrum * ((band + band2) * (0.30 + 0.60 * reflection) + 0.17 * reflection);
+			shine += (spectrum + vec3(0.55)) * glitter;
 		}
-		float glitter = pow(pattern.b, 1.6);
-		vec3 shine = spectrum * (0.12 + (band + band2) * 0.85) * (0.35 + 0.65 * catch_light + glitter * 0.9);
-		shine += vec3(glitter * catch_light * 0.35);
 
 		// The object, nearer parts moving more than far ones.
 		vec2 spot = uv;
@@ -105,7 +124,7 @@ void fragment() {
 		// It throws a soft shadow on the setting behind it.
 		float shade = textureLod(object_color, uv - eye * vec2(0.03, 0.02) + vec2(0.012, -0.012), 5.0).a;
 		if (foiled) {
-			color = color * (1.0 - 0.10 * float(rarity == 2)) + shine * (full ? 0.52 : (rarity == 4 ? 0.62 : 0.66)) * (0.25 + 0.75 * smoothstep(1.05, 0.45, uv.y));
+			color = color * (1.0 - 0.10 * float(rarity == 2)) + shine * (full ? 0.52 : (rarity == 4 ? 0.62 : 0.66)) * (1.0 - 0.75 * smoothstep(0.45, 1.05, uv.y));
 		}
 		color *= 1.0 - shade * 0.42;
 
@@ -131,8 +150,9 @@ void fragment() {
 		float gloss = pow(clamp(1.0 - length(slope - vec2(light.x, -light.y) * 0.75), 0.0, 1.0), 5.0);
 		vec3 body = thing.rgb * (1.0 + max(rake, -0.55) * 0.55) + gloss * 0.20;
 		body += pow(1.0 - facing, 2.5) * max(0.0, rake) * 0.35;
-		if (full || rarity == 4) {
-			body += shine * 0.16;
+		if (foiled) {
+			// A little reflected color on the ink, strongest at the relief edges.
+			body += shine * (0.09 + 0.18 * (1.0 - facing)) * (rarity == 2 ? 0.7 : 1.0);
 		}
 		color = mix(color, body, thing.a * room);
 
@@ -146,7 +166,7 @@ void fragment() {
 		}
 		// Gloss over the whole card.
 		color += (band * 0.075 + band2 * 0.05) * (rarity == 0 ? 0.7 : 1.0);
-		color += flash * exp(-pow((dot(uv - 0.5, vec2(0.8, 0.6)) - 1.4 + flash * 2.4) / 0.16, 2.0)) * vec3(0.62);
+		color += flash * highlight((dot(p, vec2(0.8, 0.6)) - 1.4 + flash * 2.4) / 0.16) * vec3(0.62);
 	}
 	// A cut paper edge.
 	color = mix(color, color * 1.25 + 0.05, smoothstep(-3.5, -1.0, outer) * 0.5);

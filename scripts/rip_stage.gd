@@ -693,6 +693,8 @@ func _update_cards(delta: float, tilt: Vector2, quick: float) -> void:
 	_grew = lerpf(_grew, 1.0, quick)
 	var size := _card_size * (1.0 + (0.03 if holding else 0.0))
 	top.position = top.position.lerp(_hold_center + _offset, 1.0 - exp(-delta * (60.0 if held else 18.0)))
+	# A slow, flat drag still takes the card through the reflected light.
+	top.light_shift = ((_hold_center - top.position) / _card_size).limit_length(0.7) * game.tilt.strength
 	top.size = top.size.lerp(size, quick)
 	# It turns about the thumb, bends a little, and leans toward the press.
 	var lever := -_press.y * 0.9 + 0.25

@@ -73,8 +73,8 @@ Each successful build gets a GitHub release tagged `build-<number>`. The build n
 
 ### Art and sound
 
-- Every object is modeled in code and rendered with Blender by [tools/studio](tools/studio). [tools/print](tools/print/print.py) prints the card layers, wrappers and boxes, and [tools/surfaces.py](tools/surfaces.py) makes the tables, foil and creases. The game puts the layers together with [one foil shader](shaders/card.gdshader).
-- To replace any card with your own painting, see [docs/art-requests.md](docs/art-requests.md).
+- The 130 objects were painted with OpenAI image generation using the original [Blender models](tools/studio) as pose references. The [art guide](docs/art-requests.md) lists the paintings, shared settings and how to replace them. [tools/print](tools/print/print.py) makes the depth maps, card layers, wrappers and boxes.
+- [tools/surfaces.py](tools/surfaces.py) stores the orientation of each foil facet and the distribution of glitter. The [card shader](shaders/card.gdshader) calculates the colors and reflections from phone tilt, card rotation, bend and drag. Run `tools/shot.sh foil_check` in a graphical session to test a Shiny, a Full Bleed and a Gold with the artwork held still.
 - The sounds were generated with ElevenLabs. [tools/generate_sfx.py](tools/generate_sfx.py) contains the prompts and [tools/levels.py](tools/levels.py) evens out their loudness. No key is needed to play or build.
 - [Big Shoulders Display](https://fonts.google.com/specimen/Big+Shoulders+Display), [Barlow](https://fonts.google.com/specimen/Barlow) and Barlow Condensed are bundled under the SIL Open Font License, as are Young Serif and Kalam, which only appear as lettering on objects. The licenses are in [assets/fonts](assets/fonts) and [tools/studio/fonts](tools/studio/fonts).
 - Made with [Godot Engine](https://godotengine.org). See the [engine license](assets/Godot.txt).
