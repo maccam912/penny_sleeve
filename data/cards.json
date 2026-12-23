@@ -1,0 +1,172 @@
+{
+"sets": [
+{"id": "house", "name": "Around the House", "price": 0, "sell": [0, 25, 120, 400, 4000],
+ "rows": [
+  {"title": "Kitchen", "cards": [
+   ["Burnt Wooden Spoon", "Leaned on the wrong burner in 1998. Has never spoken of it."],
+   ["Lid Without a Pot", "Somewhere there is a pot without a lid. They will never meet."],
+   ["The Big Bowl", "Popcorn, salad or the flu. It has answered every call."],
+   ["Drawer That Sticks", "Lift, then pull, then swear. The old ways still work."],
+   ["Last Clean Mug", "There are eleven others. None of them are ready."]]},
+  {"title": "Junk Drawer", "cards": [
+   ["Half a Roll of Tape", "Nobody remembers buying it. Nobody has ever seen it full."],
+   ["Dead Battery, Probably", "Tested. Returned to the drawer. Tested again."],
+   ["Key to Something", "Throw it away and you will find the lock by Thursday."],
+   ["Takeout Menu", "The restaurant closed years ago. The dumplings remain."],
+   ["The Good Scissors", "Not for paper. Not for you."]]},
+  {"title": "Laundry Room", "cards": [
+   ["One Sock", "Two went in."],
+   ["Clothespin", "Small jaws. Enormous patience."],
+   ["Mystery Spray Bottle", "It is either glass cleaner or water. It is always water."],
+   ["Iron", "Comes out for weddings, funerals and one job interview."],
+   ["Good Bucket", "Carries water. Catches leaks. Asks for nothing."]]},
+  {"title": "Living Room", "cards": [
+   ["Remote With No Back", "The batteries are held in by belief."],
+   ["Couch Penny", "Worth one cent. Found like buried treasure."],
+   ["Lamp With a Trick to It", "Turn it twice, wait, then turn it back. Guests sit in the dark."],
+   ["The Comfy Chair", "There are other chairs. There are no other chairs."],
+   ["Last Puzzle Piece", "It was under the rug the whole time."]]},
+  {"title": "By the Door", "cards": [
+   ["Inside-Out Umbrella", "Fought the wind once. Would do it again."],
+   ["Loose Button", "Off a coat you gave away. Keep it anyway."],
+   ["Step Stool", "Makes anyone the tallest person in the house."],
+   ["Houseplant That Won't Quit", "Watered twice a year. Thriving out of spite."],
+   ["Flashlight That Works", "The storm came. The drawer opened. The light held."]]}],
+ "gold": ["Cookie Tin Full of Thread", "You opened it hoping for cookies. Everyone does."]},
+
+{"id": "garage", "name": "The Garage", "price": 200, "sell": [0, 50, 240, 800, 8000],
+ "rows": [
+  {"title": "Workbench", "cards": [
+   ["Bent Nail", "Went in crooked. Came out with a story."],
+   ["Stripped Screw", "It has decided where it lives."],
+   ["Tape Measure", "Measured twice. Still cut it wrong."],
+   ["Old Vise", "Holds on to things longer than most of us."],
+   ["Perfectly Fine Hammer", "Three new hammers have come and gone. This one stayed."]]},
+  {"title": "Paint Shelf", "cards": [
+   ["Stiff Paintbrush", "Someone said they would rinse it in a minute."],
+   ["Can of Old Beige", "Every wall in this house knows its name."],
+   ["Tangled Extension Cord", "Put away neatly. Nobody knows what happens at night."],
+   ["Spray for Squeaks", "Two squirts and the door forgets everything."],
+   ["The Level", "The shelf is crooked. The level is not sorry."]]},
+  {"title": "Yard", "cards": [
+   ["Left Garden Glove", "The right one is out there, gardening alone."],
+   ["Cracked Flowerpot", "Retired to the shade with one brave weed."],
+   ["Kinked Hose", "Full pressure, somewhere in the middle."],
+   ["Rake, Lying in Wait", "Patient. Toothed. Exactly as tall as your face."],
+   ["Borrowed Wheelbarrow", "Borrowed eleven years ago. Nobody is saying anything."]]},
+  {"title": "Sports Corner", "cards": [
+   ["Flat Basketball", "One good pump from glory."],
+   ["Dog's Tennis Ball", "Soggy. Sacred. Not for tennis."],
+   ["Bike Pump", "Fits every valve except the one you have."],
+   ["Ten-Speed Bike", "Two of the speeds still work. They are the good ones."],
+   ["Cooler With Wheels", "It has seen the lake. It has heard the songs."]]},
+  {"title": "Rafters", "cards": [
+   ["Zip Tie", "Temporary since 2014."],
+   ["Jar of Loose Screws", "One of them fits. Begin."],
+   ["Christmas Lights", "One bulb is out. It took the others down with it."],
+   ["The Ladder", "Everyone holds the bottom. Nobody knows what that does."],
+   ["Red Toolbox", "Weighs forty pounds. Thirty of them are sockets."]]}],
+ "gold": ["Mower, First Pull", "It started on the first pull. The neighbors still talk."]},
+
+{"id": "gas", "name": "Gas Station", "price": 1000, "sell": [0, 250, 1200, 4000, 40000],
+ "rows": [
+  {"title": "Counter", "cards": [
+   ["Scratched Ticket", "Won two dollars. Bought another ticket."],
+   ["Take-a-Penny Dish", "The oldest bank in town. Run on honor."],
+   ["Pine Air Freshener", "Smells like a forest that has only heard of forests."],
+   ["Wolf Lighter", "The wolf howls. The moon is airbrushed. It lights every time."],
+   ["Rack Sunglasses", "Nine dollars. You have never looked better."]]},
+  {"title": "Hot Case", "cards": [
+   ["Stack of Napkins", "You took thirty and used two. The glovebox has the rest."],
+   ["Ketchup Packet", "Tear here. No, here. No."],
+   ["Roller Dog, Hour Nine", "It has turned all night. It has seen who comes in at three."],
+   ["Nacho Cheese Pump", "Not a solid. Not a liquid. Never cold."],
+   ["Blue Slush", "The flavor is blue."]]},
+  {"title": "Cooler", "cards": [
+   ["Bag of Ice", "Drop it once on the pavement. Those are the instructions."],
+   ["Dented Can", "Same soda. Better story."],
+   ["Pint of Chocolate Milk", "Ordered at dawn by grown adults, without shame."],
+   ["Enormous Energy Drink", "Contains one whole Tuesday."],
+   ["Orange Soda", "Glass bottle. Paper straw. That one summer."]]},
+  {"title": "Forecourt", "cards": [
+   ["Long Receipt", "For one pack of gum."],
+   ["Squeegee", "The windshield is spotless, except for the one line."],
+   ["Air Machine", "The air is free. The machine is two dollars."],
+   ["Pump Number Four", "Pump four sticks. Pump four is ours."],
+   ["Working Pay Phone", "There is a dial tone. It has been waiting."]]},
+  {"title": "Road Trip", "cards": [
+   ["Refolded Map", "It will never be that rectangle again."],
+   ["Beef Stick", "Dinner, if you believe."],
+   ["Bobblehead Dog", "Agrees with every turn you take."],
+   ["The Big Sign", "You can see it from nine miles out. You always look."],
+   ["Large Coffee", "Burnt at midnight. Perfect at four."]]}],
+ "gold": ["Restroom Key on a Hubcap", "Nobody has ever walked off with it. Several have tried."]},
+
+{"id": "lost", "name": "Lost and Found", "price": 5000, "sell": [0, 1250, 6000, 20000, 200000],
+ "rows": [
+  {"title": "Pockets", "cards": [
+   ["One Earbud", "Still playing, very quietly, to no one."],
+   ["Right-Hand Glove", "Waving from the top of the pile."],
+   ["Ring of Nine Keys", "Somebody is standing outside nine doors."],
+   ["Stopped Watch", "Right twice a day and proud of both."],
+   ["Somebody's Glasses", "They are looking for these. They cannot see them."]]},
+  {"title": "School Bus", "cards": [
+   ["Chewed Pencil", "Survived the test. Barely."],
+   ["Lunchbox, Do Not Open", "It was in there over the summer."],
+   ["Retainer Case", "Wrapped in a napkin. Thrown away. Rescued. Twice."],
+   ["Plastic Recorder", "Knows one song. Everybody knows which one."],
+   ["Dana's Calculator", "Property of Dana. Dana is forty-one now."]]},
+  {"title": "Coat Check", "cards": [
+   ["Unclaimed Hat", "It looked good on someone."],
+   ["Scarf From an Aunt", "Nine feet long. Made with love and no pattern."],
+   ["One Small Boot", "There is a kid hopping somewhere."],
+   ["Duck-Head Umbrella", "The duck has opinions about the weather."],
+   ["Jacket With $5 in It", "Check the pocket. Check the other pocket."]]},
+  {"title": "Back Shelf", "cards": [
+   ["Unlabeled Cassette", "Side A is rain. Side B is also rain."],
+   ["Cat's-Eye Marble", "Won fair and square behind the gym in 1987."],
+   ["Photo of a Dog", "Nobody knows whose dog. Everybody agrees: good dog."],
+   ["Accordion, No Note", "Left on a Tuesday. No one has come forward."],
+   ["Rick's Bowling Ball", "It says RICK. We have asked every Rick."]]},
+  {"title": "Night Bus", "cards": [
+   ["Bus Transfer", "Expired in March. Still hopeful."],
+   ["Paperback, Last Page Gone", "And the killer was"],
+   ["Teddy Bear in Transit", "Has traveled farther than most adults."],
+   ["Suitcase That Hums", "B flat, mostly."],
+   ["Snow Globe", "A very small storm, any time you want one."]]}],
+ "gold": ["The Other Sock", "Two went in. Here it is."]},
+
+{"id": "good", "name": "The Good Stuff", "price": 25000, "sell": [0, 6250, 30000, 100000, 1000000],
+ "rows": [
+  {"title": "China Cabinet", "cards": [
+   ["Cloth Napkin", "Folded into a swan by someone showing off."],
+   ["Little Fork", "For one of the courses. Nobody is sure which."],
+   ["Gravy Boat", "Sails once a year."],
+   ["Crystal Bowl", "A wedding gift. Holds light, mostly."],
+   ["The Good Plates", "Company is coming. Company has been coming since 1974."]]},
+  {"title": "Writing Desk", "cards": [
+   ["Fountain Pen", "Signs things that matter, and one shirt."],
+   ["Brass Paper Clip", "Holds eleven pages. Twelve on a good day."],
+   ["Letter Opener", "The closest thing to a sword you may use at work."],
+   ["Wax Seal", "Makes a grocery list feel like a decree."],
+   ["Globe With Old Countries", "Four of these places are gone. It spins for them."]]},
+  {"title": "Parlor", "cards": [
+   ["Coaster", "Use it."],
+   ["Matchbook From Somewhere Nice", "Two matches left. Saving them."],
+   ["Mantel Clock", "Ticks louder when the company goes quiet."],
+   ["Opera Glasses", "For seeing the stage, and who is asleep in row C."],
+   ["Turntable", "Set the needle down. Nobody talks until the second song."]]},
+  {"title": "Den", "cards": [
+   ["Cork From That Night", "You had to be there."],
+   ["Decorative Pear", "Looks delicious. Is plaster."],
+   ["Undefeated Knight", "Two and over. Has never explained why."],
+   ["Grandfather Clock", "Remembers everybody's bedtime."],
+   ["Typewriter", "No undo. Choose your words."]]},
+  {"title": "Top Shelf", "cards": [
+   ["Real Bow Tie", "Tied by hand, on the ninth try."],
+   ["Fancy Soap", "Shaped like a shell. Never once gotten wet."],
+   ["Inherited Skillet", "Never washed with soap. Do not even ask."],
+   ["Upright Piano", "Moved four times. Took six people and one friendship."],
+   ["Brass Telescope", "The moon is closer than the neighbors think."]]}],
+ "gold": ["Great Bucket", "It was good before."]}
+]}

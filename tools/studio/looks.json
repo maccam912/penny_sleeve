@@ -1,0 +1,42 @@
+{
+  "house": [
+    {"scene": "smoke",    "deep": "#120a08", "mid": "#7a2f12", "hot": "#ff9a3c", "key": "#ffdcae", "left": "#ff8a3a", "right": "#ff4a22", "stone": "#241a16"},
+    {"scene": "shafts",   "deep": "#04100f", "mid": "#0f5a58", "hot": "#a8fff0", "key": "#e8fff4", "left": "#36e0cc", "right": "#ffb45a", "stone": "#182422"},
+    {"scene": "ocean",    "deep": "#050a18", "mid": "#1c4a86", "hot": "#cfe6ff", "key": "#eaf3ff", "left": "#4a9cff", "right": "#8fe0ff", "stone": "#161d2a"},
+    {"scene": "hearth",   "deep": "#140606", "mid": "#8a2a16", "hot": "#ffc266", "key": "#ffe0b4", "left": "#ff5a36", "right": "#ffb03c", "stone": "#251917"},
+    {"scene": "storm",    "deep": "#070a12", "mid": "#33476a", "hot": "#d6e4ff", "key": "#f0f4ff", "left": "#6f9cff", "right": "#ffd08a", "stone": "#1b1f28"},
+    {"scene": "crown",    "deep": "#0b0703", "mid": "#7a4a0c", "hot": "#ffd670", "key": "#ffecc4", "left": "#ffb03a", "right": "#ffd98a", "stone": "#14100a"}
+  ],
+  "garage": [
+    {"scene": "forge",    "deep": "#0c0706", "mid": "#7c2c08", "hot": "#ffb24a", "key": "#ffe2ba", "left": "#ff7a1e", "right": "#58a8e0", "stone": "#211c19"},
+    {"scene": "dunes",    "deep": "#1a0c10", "mid": "#a04a26", "hot": "#ffd9a0", "key": "#ffe8c8", "left": "#ff8f4a", "right": "#d870a0", "stone": "#2a1d1a"},
+    {"scene": "forest",   "deep": "#040c0a", "mid": "#24604a", "hot": "#d8ffd0", "key": "#f2ffe2", "left": "#5ce0a0", "right": "#ffd070", "stone": "#17211c"},
+    {"scene": "stadium",  "deep": "#050912", "mid": "#24406e", "hot": "#ffffff", "key": "#ffffff", "left": "#7ab8ff", "right": "#ff9a4a", "stone": "#1a1f29"},
+    {"scene": "shafts",   "deep": "#0e0905", "mid": "#6e451c", "hot": "#ffe3a6", "key": "#fff0cc", "left": "#ffb44a", "right": "#6cc0d8", "stone": "#241d15"},
+    {"scene": "crown",    "deep": "#0b0703", "mid": "#7a4a0c", "hot": "#ffd670", "key": "#ffecc4", "left": "#ffb03a", "right": "#ffd98a", "stone": "#14100a"}
+  ],
+  "gas": [
+    {"scene": "portal",   "deep": "#0a0418", "mid": "#8a1668", "hot": "#ff5ab4", "key": "#ffe6f4", "left": "#ff3f9c", "right": "#38c8ff", "stone": "#17122a"},
+    {"scene": "smoke",    "deep": "#140408", "mid": "#a01c2c", "hot": "#ff9a5a", "key": "#ffe4cc", "left": "#ff3848", "right": "#ffa83c", "stone": "#24141a"},
+    {"scene": "aurora",   "deep": "#030818", "mid": "#0e6a8c", "hot": "#8affea", "key": "#eafcff", "left": "#30d8ff", "right": "#7a7cff", "stone": "#121a2c"},
+    {"scene": "horizon",  "deep": "#0c0320", "mid": "#7a1e8e", "hot": "#ff9a5c", "key": "#ffe8e0", "left": "#ff4aa8", "right": "#ff9c48", "stone": "#1a1230"},
+    {"scene": "highway",  "deep": "#04060f", "mid": "#24326e", "hot": "#ffcf8a", "key": "#fff0dc", "left": "#ff5444", "right": "#ffc258", "stone": "#171a28"},
+    {"scene": "crown",    "deep": "#0b0703", "mid": "#7a4a0c", "hot": "#ffd670", "key": "#ffecc4", "left": "#ffb03a", "right": "#ffd98a", "stone": "#14100a"}
+  ],
+  "lost": [
+    {"scene": "nebula",   "deep": "#080418", "mid": "#4c2a9a", "hot": "#e0b0ff", "key": "#f8ecff", "left": "#a070ff", "right": "#ff80c0", "stone": "#1b1630"},
+    {"scene": "meteors",  "deep": "#050a1c", "mid": "#28508c", "hot": "#ffe0a8", "key": "#fff2dc", "left": "#5a90ff", "right": "#ffb45a", "stone": "#181d30"},
+    {"scene": "columns",  "deep": "#0c0912", "mid": "#54426a", "hot": "#f0d8c0", "key": "#fff0e0", "left": "#b08cff", "right": "#ffc890", "stone": "#221d2a"},
+    {"scene": "cavern",   "deep": "#050814", "mid": "#2a3f8a", "hot": "#a8d0ff", "key": "#eef4ff", "left": "#7a8cff", "right": "#54e0d8", "stone": "#171b2c"},
+    {"scene": "rain",     "deep": "#06070f", "mid": "#33355e", "hot": "#ffc070", "key": "#fff0d8", "left": "#8a8cff", "right": "#ffae4c", "stone": "#1b1c2a"},
+    {"scene": "crown",    "deep": "#0b0703", "mid": "#7a4a0c", "hot": "#ffd670", "key": "#ffecc4", "left": "#ffb03a", "right": "#ffd98a", "stone": "#14100a"}
+  ],
+  "good": [
+    {"scene": "columns",  "deep": "#04100c", "mid": "#1e5a46", "hot": "#ffe6b0", "key": "#fff4dc", "left": "#5ad8a4", "right": "#ffc860", "stone": "#16211c"},
+    {"scene": "ink",      "deep": "#060a14", "mid": "#26407a", "hot": "#e8d8b0", "key": "#fff4e0", "left": "#5a88ff", "right": "#ffc46a", "stone": "#171c2a"},
+    {"scene": "velvet",   "deep": "#100408", "mid": "#7a1428", "hot": "#ffb08a", "key": "#ffeedc", "left": "#ff4a60", "right": "#ffbe60", "stone": "#24141a"},
+    {"scene": "arches",   "deep": "#050a10", "mid": "#24505c", "hot": "#ffdc9a", "key": "#fff2d4", "left": "#5cc4d8", "right": "#ffb850", "stone": "#182024"},
+    {"scene": "summit",   "deep": "#120a14", "mid": "#8a4a4a", "hot": "#ffe2a0", "key": "#fff2d0", "left": "#ff9a6a", "right": "#ffd060", "stone": "#241c20"},
+    {"scene": "crown",    "deep": "#0b0703", "mid": "#7a4a0c", "hot": "#ffd670", "key": "#ffecc4", "left": "#ffb03a", "right": "#ffd98a", "stone": "#14100a"}
+  ]
+}
