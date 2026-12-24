@@ -76,6 +76,11 @@ func middle() -> Vector2:
 
 
 func open_box(box: int) -> void:
+	@warning_ignore("integer_division")
+	var group := box / Catalog.GROUP_SIZE
+	if group != game.shelf.group:
+		tap(game.shelf.group_rect(group).get_center())
+		await wait(0.3)
 	tap(game.shelf.home(box).get_center())
 	await wait(0.45)
 
@@ -89,6 +94,9 @@ func buy(index: int) -> void:
 
 
 func rip(backwards := false) -> void:
+	# The swipe below targets the settled wrapper. Heavy packs can still be
+	# hanging below the hand as it lets go, well away from this tear line.
+	await wait(0.25)
 	var home := game.stage.pack_home()
 	var size := game.stage.pack_size()
 	var y := home.y - size.y * 0.41

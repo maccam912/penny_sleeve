@@ -1,11 +1,13 @@
 extends Node
 ## Photographs every card with the real card shader, for the binder pages.
-## tools/shot.sh bake_sheets      writes assets/cards/sheet_<set>.png
+## tools/shot.sh bake_sheets [skies]      writes build/shots/sheet_<set>.png
 
 const CELL := Vector2i(240, 336)
 
 func _ready() -> void:
 	for box in Catalog.box_count():
+		if "skies" in OS.get_cmdline_user_args() and box < Catalog.GROUP_SIZE:
+			continue
 		var view := SubViewport.new()
 		view.size = CELL * Vector2i(5, 6)
 		view.transparent_bg = true

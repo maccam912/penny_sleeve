@@ -21,7 +21,8 @@ func _ready() -> void:
 	game.shop.cents = 123450
 	game.shelf.refresh(game.shop)
 	game.hud.cents = game.shop.cents
-	await play(int(args[1]) if args.size() > 1 else 0, args[2] if args.size() > 2 else "")
+	var box := int(args[1]) if args.size() > 1 else ShelfView.DEFAULT_GROUP * Catalog.GROUP_SIZE
+	await play(box, args[2] if args.size() > 2 else "")
 	get_tree().quit()
 
 
@@ -55,6 +56,9 @@ func pack_with(kind: int) -> int:
 
 
 func play(box: int, special: String) -> void:
+	@warning_ignore("integer_division")
+	game.shelf.select_group(box / Catalog.GROUP_SIZE, false)
+	game.shelf.refresh(game.shop)
 	await wait(0.9)
 	await shot("shelf")
 	var middle := game._screen * 0.5
@@ -128,9 +132,12 @@ func play(box: int, special: String) -> void:
 			game.pointer_up(middle + Vector2(126, 60))
 			await wait(0.3)
 		await wait(1.0)
-		if game.stage.step == RipStage.Step.HOLD:
-			await shot(name + "_second")
-			await drag(middle, middle + Vector2(200, 0), 0.2)
+		# A bonus print can be followed by the usual hit, Gold, and another rare.
+		var decision := 1
+		while game.stage.step == RipStage.Step.HOLD and decision < 6:
+			decision += 1
+			await shot(name + ("_second" if decision == 2 else "_card_%d" % decision))
+			await drag(middle, middle + Vector2(200 if game.hud.can_keep else -200, 0), 0.2)
 			await wait(1.0)
 		await shot(name + "_after")
 	game.pointer_down(game.table.binder_rect().get_center())

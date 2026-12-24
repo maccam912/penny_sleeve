@@ -20,7 +20,14 @@ func run() -> void:
 		var to := (from + Vector2(luck.randfn(0, 260), luck.randfn(0, 260))).clamp(Vector2.ZERO, size)
 		if luck.randf() < 0.6:
 			# Usually do something sensible, so it gets somewhere.
+			if game.duel.open or game.binder.open:
+				game.go_back()
 			match game.mode:
+				Game.Mode.SHELF:
+					# A long horizontal drag changes shelves. Tap to choose a box.
+					var tier := luck.randi_range(0, Catalog.GROUP_SIZE - 1)
+					from = game.shelf.home(game.shelf.panels[tier].box).get_center()
+					to = from
 				Game.Mode.TRAY:
 					from = pack_spot(luck.randi_range(0, 9))
 					to = Vector2(size.x * 0.5, size.y * luck.randf_range(0.5, 0.8))

@@ -14,8 +14,13 @@ const GOLD := Color("ffcf5e")
 const SELL := Color("ff7a35")
 const KEEP := Color("6fd3ff")
 ## Border and light color of each box, matching its artwork.
-const ACCENT := [Color("4f9dff"), Color("ffb14a"), Color("ff4fa8"), Color("9c8cff"), Color("5fd0d8")]
-const RARITY := [Color("aeb6c0"), Color("f1ece0"), Color("cfe4ff"), Color("ffffff"), Color("ffcf5e")]
+const ACCENT := [
+	Color("4f9dff"), Color("ffb14a"), Color("ff4fa8"), Color("9c8cff"), Color("5fd0d8"),
+	Color("ff875b"), Color("acea72"), Color("55e4ee"), Color("ee6a72"), Color("ffcd5d"),
+	Color("9adfff"), Color("ffa573"), Color("58e7b3"), Color("ff7146"), Color("ba92ff"),
+]
+const RARITY := [Color("aeb6c0"), Color("f1ece0"), Color("cfe4ff"), Color("ffffff"),
+	Color("ffcf5e"), Color("ff658f"), Color("59fce3"), Color("e4a3ff")]
 
 
 static func box(fill: Color, radius := 20, border := Color.TRANSPARENT, width := 0) -> StyleBoxFlat:

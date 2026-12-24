@@ -22,7 +22,8 @@ func _init(which: int) -> void:
 	box = which
 	_picture = Art.material("panel")
 	for layer in ["scene", "hero", "title"]:
-		_picture.set_shader_parameter(layer, Art.art("panel_%s_%s" % [Catalog.box_id(box), layer]))
+		# Let the material release these large textures when its shelf leaves.
+		_picture.set_shader_parameter(layer, load("res://assets/art/panel_%s_%s.webp" % [Catalog.box_id(box), layer]))
 	_picture.set_shader_parameter("accent", Look.ACCENT[box])
 	add_child(SheetMesh.node(1, 1, _picture))
 	_text.draw.connect(_draw_text)

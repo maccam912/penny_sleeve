@@ -50,8 +50,11 @@ func show_card(which: int) -> void:
 		_face.set_shader_parameter(key, Art.fetch(files[key]))
 	var rarity := Catalog.rarity(card)
 	_face.set_shader_parameter("rarity", rarity)
+	_face.set_shader_parameter("illustration", Catalog.set_of(card) >= Catalog.GROUP_SIZE)
+	if Catalog.is_extra(card):
+		_face.set_shader_parameter("edition", Art.art("edition_" + Art.PRINTS[rarity - Catalog.Rarity.MISPRINT]))
 	_face.set_shader_parameter("frame", Art.texture("res://assets/cards/frame_%s.webp" % Art.FRAMES[rarity]))
-	_face.set_shader_parameter("foil", Art.map("foil_" + Catalog.box_id(Catalog.set_of(card))))
+	_face.set_shader_parameter("foil", Art.map("foil_" + Catalog.box_id(Catalog.tier(Catalog.set_of(card)))))
 	apply()
 
 

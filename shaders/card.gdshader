@@ -10,13 +10,15 @@ uniform sampler2D title : source_color, filter_linear_mipmap;
 uniform sampler2D frame : source_color, filter_linear_mipmap;
 uniform sampler2D foil : filter_linear_mipmap, repeat_enable;
 uniform sampler2D reverse : source_color, filter_linear_mipmap;
+uniform sampler2D edition : source_color, filter_linear_mipmap;
+uniform bool illustration = false;
 
 uniform vec2 card_size = vec2(480.0, 672.0);
 uniform vec2 turn = vec2(0.0);      // pitch and yaw, in radians
 uniform vec2 tilt = vec2(0.0);      // where the light and the eye are, -1 to 1
 uniform vec2 light_shift = vec2(0.0); // sliding under the light without changing parallax
 uniform float curl = 0.0;           // bends the card away from the thumb
-uniform int rarity = 0;             // Common, Rare, Shiny, Full Bleed, Gold
+uniform int rarity = 0;             // See Catalog.Rarity for the printing order
 uniform float dim = 1.0;            // 1 is fully lit
 uniform float flash = 0.0;          // a glint running over the card
 uniform float depth = 1.0;          // how much the layers move
@@ -81,7 +83,18 @@ void fragment() {
 		float window = clamp(0.5 - hole / soft, 0.0, 1.0);
 
 		vec2 far = 0.5 + (uv - 0.5) * vec2(0.8333, 0.8333) + eye * vec2(0.062, 0.045);
+		if (illustration) {
+			// A square painting under a separate floating nameplate.
+			far = 0.5 + (uv - vec2(0.5, 0.38)) * vec2(0.986, 1.38) + eye * 0.012;
+		}
 		color = texture(backdrop, far).rgb;
+		if (rarity == 5) {
+			// The magenta plate slipped in the press.
+			color.g = texture(backdrop, far + vec2(0.024, -0.009)).g;
+		}
+		if (illustration) {
+			color *= 1.0 - 0.94 * smoothstep(0.60, 0.745, uv.y);
+		}
 
 		// Two reflected strip lights. The local slope follows the bend in vertex().
 		vec2 p = uv - 0.5;
@@ -101,6 +114,8 @@ void fragment() {
 			float phase = 0.24 + 0.85 * incidence - 1.45 * sweep + 0.38 * ray.y;
 			if (rarity == 4) {
 				spectrum = mix(vec3(1.0, 0.58, 0.12), vec3(1.0, 0.96, 0.76), 0.5 + 0.5 * sin(phase * 6.28318));
+			} else if (rarity == 7) {
+				spectrum = mix(vec3(0.70, 0.3, 1.0), vec3(1.0, 0.91, 0.65), 0.5 + 0.5 * cos(phase * 6.28318));
 			} else {
 				spectrum = rainbow(phase);
 			}
@@ -109,28 +124,51 @@ void fragment() {
 			float glitter = pattern.b * pattern.b * glint;
 			shine = spectrum * ((band + band2) * (0.30 + 0.60 * reflection) + 0.17 * reflection);
 			shine += (spectrum + vec3(0.55)) * glitter;
+			if (rarity == 6) {
+				// Cross-cut diamonds diffract the light in alternating directions.
+				vec2 lattice = vec2(at.x + at.y, at.x - at.y) / 86.0;
+				vec2 tile = floor(lattice);
+				vec2 cut = abs(fract(lattice) - 0.5);
+				float ridge = smoothstep(0.455, 0.5, max(cut.x, cut.y));
+				float facet_phase = dot(tile, vec2(0.09, 0.15)) + sweep + 0.07 * incidence;
+				spectrum = rainbow(facet_phase);
+				shine = 0.35 * shine + spectrum * (0.44 + 0.60 * band + 0.54 * ridge);
+			}
 		}
 
 		// The object, nearer parts moving more than far ones.
-		vec2 spot = uv;
-		float near = 0.5;
-		for (int i = 0; i < 4; i++) {
-			// Blurred, or thin parts would shear away from whatever is behind them.
-			near = textureLod(object_shape, spot, 4.6).b;
-			spot = uv - eye * vec2(0.080, 0.056) * (near - 0.38);
+		vec4 thing = vec4(0.0);
+		vec3 shape = vec3(0.5);
+		float shade = 0.0;
+		if (!illustration) {
+			vec2 spot = uv;
+			for (int i = 0; i < 4; i++) {
+				float near = textureLod(object_shape, spot, 4.6).b;
+				spot = uv - eye * vec2(0.080, 0.056) * (near - 0.38);
+			}
+			thing = inside(object_color, spot, 0.0);
+			if (rarity == 5) {
+				thing.g = inside(object_color, spot + vec2(0.024, -0.009), 0.0).g;
+			}
+			shape = textureLod(object_shape, spot, 1.2).rgb;
+			shade = textureLod(object_color, uv - eye * vec2(0.03, 0.02) + vec2(0.012, -0.012), 5.0).a;
 		}
-		vec4 thing = inside(object_color, spot, 0.0);
-		vec3 shape = textureLod(object_shape, spot, 1.2).rgb;
-		// It throws a soft shadow on the setting behind it.
-		float shade = textureLod(object_color, uv - eye * vec2(0.03, 0.02) + vec2(0.012, -0.012), 5.0).a;
 		if (foiled) {
-			color = color * (1.0 - 0.10 * float(rarity == 2)) + shine * (full ? 0.52 : (rarity == 4 ? 0.62 : 0.66)) * (1.0 - 0.75 * smoothstep(0.45, 1.05, uv.y));
+			float strength = full ? 0.52 : (rarity == 4 ? 0.62 : 0.66);
+			if (illustration) {
+				strength *= rarity == 6 ? 0.70 : 0.48;
+			}
+			color = color * (1.0 - 0.10 * float(rarity == 2)) + shine * strength * (1.0 - 0.75 * smoothstep(0.45, 1.05, uv.y));
 		}
 		color *= 1.0 - shade * 0.42;
 
 		vec4 rim = texture(frame, uv);
 		vec3 metal = rim.rgb;
-		if (rarity == 2 || rarity == 4) {
+		if (rarity == 5) {
+			metal = mix(vec3(0.10, 0.92, 0.93), vec3(1.0, 0.16, 0.46), step(at.x, 0.0)) * (0.55 + 0.5 * metal.g);
+		} else if (rarity >= 6) {
+			metal = (metal * 0.55 + spectrum * 0.65) * (0.78 + band * 0.42);
+		} else if (rarity == 2 || rarity == 4) {
 			metal *= (rarity == 2 ? 0.60 : 0.80) + (band + band2) * 0.50;
 			metal += spectrum * (0.10 + (band + band2) * 0.42) * (rarity == 2 ? 0.80 : 0.45);
 		} else {
@@ -163,6 +201,10 @@ void fragment() {
 		color = mix(color, words.rgb, words.a * min(plate, 1.0));
 		if (foiled) {
 			color += spectrum * (band + band2) * 0.20 * smoothstep(0.55, 0.9, words.a) * step(0.35, words.g) * plate;
+		}
+		if (rarity >= 5) {
+			vec4 stamp = inside(edition, (uv - vec2(0.043, 0.038)) * vec2(2.5, 14.0), 0.0);
+			color = mix(color, stamp.rgb + spectrum * band * 0.18, stamp.a);
 		}
 		// Gloss over the whole card.
 		color += (band * 0.075 + band2 * 0.05) * (rarity == 0 ? 0.7 : 1.0);

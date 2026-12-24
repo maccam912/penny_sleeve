@@ -11,7 +11,7 @@ var shop := Shop.new()
 var settings := {"sound": true, "buzz": true, "gentle": false}
 var seen := {}
 var mode := Mode.SHELF
-var box := 0
+var box := ShelfView.DEFAULT_GROUP * Catalog.GROUP_SIZE
 
 var tilt := Tilt.new()
 var buzz := Buzz.new()
@@ -24,6 +24,7 @@ var fx := Fx.new()
 var stage := RipStage.new()
 var hud := Hud.new()
 var binder := BinderView.new()
+var duel := DuelView.new()
 var sheet := SettingsView.new()
 
 var _mat := Node2D.new()
@@ -32,6 +33,8 @@ var _carry := Carry.new()
 var _lifted := -1
 var _settling := {}
 var _pressed := ""
+var _group_pressed := -1
+var _shelf_from := Vector2.ZERO
 var _finger := -1
 var _screen := Vector2.ZERO
 var _safe := 0.0
@@ -49,12 +52,14 @@ func _ready() -> void:
 		add_child(part)
 	stage.game = self
 	binder.game = self
+	duel.game = self
 	sheet.game = self
 	_mat.draw.connect(_draw_mat)
 	for part: Node in [table, shelf, tray, _mat, table.props, fx.room, stage, fx.spark]:
 		world.add_child(part)
 	add_child(fx)
 	add_child(binder)
+	add_child(duel)
 	add_child(sheet)
 	_boot.color = Color(0.027, 0.031, 0.047)
 	_boot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,11 +90,11 @@ func _ready() -> void:
 	Refresh.request_120()
 
 
-## Wrappers and tables are used constantly, so none of them should load mid-game.
+## Keep the shared surfaces warm. Panels and wrappers live with their shelf or tray.
 func _preload_boxes() -> void:
-	for i in Catalog.box_count():
+	for i in Catalog.GROUP_SIZE:
 		var id := Catalog.box_id(i)
-		for name in ["pack_" + id, "table_" + id, "lip_" + id]:
+		for name in ["table_" + id, "lip_" + id]:
 			Art.art(name)
 		Art.map("foil_" + id)
 	for frame: String in Art.FRAMES:
@@ -117,6 +122,7 @@ func _layout() -> void:
 	stage.layout(_screen, tray.lowered_bottom())
 	fx.layout(_screen)
 	binder.layout(_screen, _safe)
+	duel.layout(_screen, _safe)
 	sheet.layout(_screen, _safe)
 	_boot.size = _screen
 	for i in tray.packs.size():
@@ -135,6 +141,11 @@ func _load() -> void:
 		return d.get("shop") is Dictionary and Shop.from_dict(d["shop"]) != null)
 	if not data.is_empty():
 		shop = Shop.from_dict(data["shop"])
+		# First visit after upgrading opens Stormlands. An unfinished pack takes priority.
+		if int(data["shop"]["version"]) >= 2:
+			box = clampi(int(data.get("box", box)), 0, Catalog.box_count() - 1)
+			@warning_ignore("integer_division")
+			shelf.select_group(box / Catalog.GROUP_SIZE, false)
 		for key: String in settings:
 			settings[key] = bool(data.get("settings", {}).get(key, settings[key]))
 		for key: String in data.get("seen", {}):
@@ -153,6 +164,10 @@ func apply_settings() -> void:
 
 func start_over() -> void:
 	shop = Shop.new()
+	box = ShelfView.DEFAULT_GROUP * Catalog.GROUP_SIZE
+	_prize = -1
+	binder.reset()
+	shelf.select_group(ShelfView.DEFAULT_GROUP, false)
 	seen.clear()
 	table.clear_mess()
 	table.jar_shown = 0
@@ -189,8 +204,12 @@ func _notification(what: int) -> void:
 func go_back() -> void:
 	if sheet.open:
 		sheet.close()
+	elif duel.open:
+		duel.close()
 	elif binder.looking():
 		binder.stop_looking()
+	elif binder.open and binder.gallery_open():
+		binder.close_gallery()
 	elif binder.open:
 		binder.close()
 	elif mode == Mode.TRAY and _lifted < 0:
@@ -232,6 +251,9 @@ func pointer_down(at: Vector2) -> void:
 	if sheet.open:
 		_pressed = "sheet"
 		sheet.down(at)
+	elif duel.open:
+		_pressed = "duel"
+		duel.down(at)
 	elif binder.open:
 		_pressed = "binder"
 		binder.down(at)
@@ -241,6 +263,14 @@ func pointer_down(at: Vector2) -> void:
 		if table.binder_rect().has_point(at):
 			_pressed = "book"
 			return
+		if shelf.duel_rect().has_point(at):
+			_pressed = "challenge"
+			return
+		_group_pressed = shelf.group_at(at)
+		if _group_pressed >= 0:
+			_pressed = "group"
+			return
+		_shelf_from = at
 		shelf.pressed = shelf.box_at(at)
 		if shelf.pressed >= 0:
 			_pressed = "shelf"
@@ -270,6 +300,8 @@ func _tray_down(at: Vector2) -> void:
 func pointer_move(at: Vector2) -> void:
 	_idle = 0.0
 	match _pressed:
+		"duel":
+			duel.move(at)
 		"binder":
 			binder.move(at)
 		"pack":
@@ -277,7 +309,7 @@ func pointer_move(at: Vector2) -> void:
 		"stage":
 			stage.move(at)
 		"shelf":
-			if shelf.box_at(at) != shelf.pressed:
+			if shelf.box_at(at) != shelf.pressed or at.distance_to(_shelf_from) > 36:
 				shelf.pressed = -1
 
 
@@ -288,6 +320,14 @@ func pointer_up(at: Vector2) -> void:
 	match was:
 		"sheet":
 			sheet.up(at)
+		"duel":
+			duel.up(at)
+		"challenge":
+			if shelf.duel_rect().has_point(at):
+				duel.show_board()
+		"group":
+			if shelf.group_at(at) == _group_pressed:
+				_change_group(_group_pressed)
 		"binder":
 			binder.up(at)
 		"gear":
@@ -299,12 +339,15 @@ func pointer_up(at: Vector2) -> void:
 				_leave_box()
 		"book":
 			if table.binder_rect().has_point(at):
-				binder.show_page(box if mode == Mode.TRAY else shop.best_box)
+				binder.show_page(box)
 		"undo":
 			if hud.undo_rect().has_point(at):
 				_take_back()
 		"shelf":
-			if shelf.pressed >= 0:
+			var drag := at - _shelf_from
+			if absf(drag.x) > maxf(110.0, absf(drag.y)):
+				_change_group(shelf.group - int(signf(drag.x)))
+			elif shelf.pressed >= 0 and shelf.box_at(at) == shelf.pressed:
 				_open_box(shelf.pressed)
 			shelf.pressed = -1
 		"pack":
@@ -319,11 +362,25 @@ func pointer_cancel() -> void:
 		_put_back()
 	elif _pressed == "stage":
 		stage.cancel()
+	elif _pressed == "duel":
+		duel.cancel()
+	elif _pressed == "binder":
+		binder.cancel()
 	shelf.pressed = -1
 	_pressed = ""
 
 
 # --- Boxes -----------------------------------------------------------------------------------------------
+
+func _change_group(which: int) -> void:
+	if which == shelf.group or which < 0 or which >= ShelfView.GROUPS.size():
+		return
+	shelf.select_group(which, not settings["gentle"])
+	shelf.refresh(shop)
+	box = which * Catalog.GROUP_SIZE
+	sound.play("page")
+	save()
+
 
 func _open_box(which: int) -> void:
 	_enter_box(which)
@@ -338,13 +395,16 @@ func _open_box(which: int) -> void:
 
 func _enter_box(which: int) -> void:
 	box = which
+	@warning_ignore("integer_division")
+	shelf.select_group(which / Catalog.GROUP_SIZE, false)
 	tray.label = ""
 	tray.open_box(which, shop)
 	tray.raised = 1.0
 	_settling.clear()
 	var glow: Color = Look.ACCENT[which]
-	table.set_surface(Catalog.box_id(which), glow)
-	sound.room(Catalog.box_id(which))
+	var room := Catalog.box_id(Catalog.tier(which))
+	table.set_surface(room, glow)
+	sound.room(room)
 	_found_before = shop.free_reason(which) == "found"
 
 
@@ -385,7 +445,7 @@ func _let_go() -> void:
 	if not shop.can_buy(box):
 		sound.play("no")
 		buzz.tap(30, 0.4)
-		hud.toast("NOT ENOUGH MONEY", "This pack is %s. Around the House is always free." % Catalog.money(shop.cost(box)), Look.SELL, 2.6)
+		hud.toast("NOT ENOUGH MONEY", "This pack is %s. The first box on every shelf is free." % Catalog.money(shop.cost(box)), Look.SELL, 2.6)
 		_put_back()
 		return
 	var index := _lifted
@@ -518,7 +578,7 @@ func _on_finished() -> void:
 		sound.play("box_open")
 		hud.toast("A FRESH BOX", "Ten new packs of %s." % Catalog.box_name(box), Look.ACCENT[box], 2.4)
 	elif shop.free_reason(box) == "found" and not _found_before:
-		hud.toast("EVERY HIT FOUND", "The last %d pack%s free." % [left, " is" if left == 1 else "s are"], Look.GOLD, 3.4)
+		hud.toast("BOX BONUS", "The last %d pack%s free." % [left, " is" if left == 1 else "s are"], Look.GOLD, 3.4)
 		sound.play("row_done", -3.0, 1.1)
 	_found_before = shop.free_reason(box) == "found"
 	save()
@@ -532,7 +592,7 @@ func learned(what: String) -> void:
 
 
 func _hint() -> String:
-	if binder.open or sheet.open or stage.busy > 0.0:
+	if binder.open or duel.open or sheet.open or stage.busy > 0.0:
 		return ""
 	var key := ""
 	var text := ""
@@ -625,6 +685,7 @@ func _process(delta: float) -> void:
 	hud.undo = "TAKE IT BACK" if mode == Mode.TRAY and shop.can_take_back() and _lifted < 0 else ""
 	hud.hint = _hint()
 	binder.update(delta, lean)
+	duel.update(delta)
 	sheet.update(delta)
 
 

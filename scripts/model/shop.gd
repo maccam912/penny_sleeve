@@ -1,18 +1,22 @@
 class_name Shop
 extends RefCounted
-## Every rule in the game. Nothing in here knows about screens, thumbs or sound.
+## Pack, collection and sales rules. Nothing in here knows about screens, thumbs or sound.
 ##
 ## A pack is a Dictionary: cards (worst first, best last) and wrap, the wrapper's
-## own small difference in weight. Cards are dealt when the box is opened, so a
-## label is always a plain count of what is really still inside.
+## own small difference in weight. Listed hits are dealt with the box. Unlisted
+## printings roll once, on purchase, and are saved with the rest of the hand.
 
 const PACKS := 10
 const JAR_SIZE := 40
 const GOLD_ODDS := 1.0 / 150.0
+const SECOND_RARE_ODDS := 1.0 / 12.0
+const MISPRINT_ODDS := 1.0 / 38.0
+const PRISM_ODDS := 1.0 / 140.0
+const ALT_ART_ODDS := 1.0 / 800.0
 ## How much a hit weighs, measured against the ordinary spread between wrappers.
 const HIT_WEIGHT := 1.0
 const WRAP_SPREAD := 0.9
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 var rng := RandomNumberGenerator.new()
 var cents := 0
@@ -22,11 +26,14 @@ var jar := 0
 var tickets: Array[int] = []
 var rows_done := {}
 var sets_done := {}
-var best_box := 0
+var best_box := Catalog.GROUP_SIZE
+var duel := {}
 ## Cards from the open pack that have not been put down yet, worst first.
 var hand: Array[int] = []
 var hand_box := 0
 var last_sale := {}
+var _earlier_sales: Array[Dictionary] = []
+var _reviewing := false
 var stats := {"ripped": 0, "bonus": 0, "hits": 0, "golds": 0, "sold": 0, "earned": 0}
 
 
@@ -43,7 +50,14 @@ func _init(new_seed := -1) -> void:
 # --- Boxes -------------------------------------------------------------------
 
 func _fresh_box(box: int) -> Dictionary:
-	var hits := [Catalog.Rarity.SHINY, Catalog.Rarity.SHINY, Catalog.Rarity.FULL_BLEED]
+	# Weather boxes vary around two Shinies. Both kinds of listed hit are
+	# always obtainable from a fresh box. Keep the original Classics deal.
+	var shiny_count := 2
+	if box >= Catalog.GROUP_SIZE:
+		shiny_count = 1 + rng.randi_range(0, 1) + rng.randi_range(0, 1)
+	var hits := [Catalog.Rarity.FULL_BLEED]
+	for i in shiny_count:
+		hits.push_front(Catalog.Rarity.SHINY)
 	while hits.size() < PACKS:
 		hits.append(Catalog.Rarity.RARE)
 	_shuffle(hits)
@@ -106,7 +120,7 @@ func hits_left(box: int) -> int:
 	return count_left(box, Catalog.Rarity.SHINY) + count_left(box, Catalog.Rarity.FULL_BLEED)
 
 
-## What the label on the box says. Gold is never mentioned.
+## Only the promised hits appear on the label.
 func label(box: int) -> String:
 	var parts: PackedStringArray = []
 	var shiny := count_left(box, Catalog.Rarity.SHINY)
@@ -116,7 +130,7 @@ func label(box: int) -> String:
 	if bleed:
 		parts.append("%d full bleed" % bleed)
 	if parts.is_empty():
-		parts.append("every hit found")
+		parts.append("all listed hits found")
 	var left := packs_left(box)
 	parts.append("%d pack%s left" % [left, "" if left == 1 else "s"])
 	return ", ".join(parts)
@@ -204,12 +218,36 @@ func open(box: int, index: int) -> bool:
 	hand_box = box
 	boxes[box]["packs"][index] = null
 	boxes[box]["helped"] = false
-	best_box = maxi(best_box, box)
+	if Catalog.tier(box) >= Catalog.tier(best_box):
+		best_box = box
 	last_sale = {}
+	_earlier_sales.clear()
+	_reviewing = false
 	stats["ripped"] += 1
 	stats["hits"] += int(hit_slot(pack) >= 0)
 	stats["golds"] += int(Catalog.rarity(hand[-1]) == Catalog.Rarity.GOLD)
+	_surprises(box)
 	return true
+
+
+## Neither roll depends on price, tickets, wrapper weight or the remaining hits.
+func _surprises(box: int) -> void:
+	if rng.randf() < SECOND_RARE_ODDS:
+		# Trade a common for a different rare, preserving the usual hit and any Gold.
+		hand.pop_front()
+		var slot := 2 if hand[-1] == Catalog.gold_of(box) else 3
+		var choices := Catalog.of_rarity(box, Catalog.Rarity.RARE)
+		choices.erase(hand[slot])
+		hand.insert(slot, _pick(choices))
+
+	# The original sets have no alternate paintings, so that roll gives a Prism.
+	var roll := rng.randf()
+	if roll < ALT_ART_ODDS and box >= Catalog.GROUP_SIZE:
+		hand.append(Catalog.extra(Catalog.gold_of(box), Catalog.Rarity.ALT_ART))
+	elif roll < ALT_ART_ODDS + PRISM_ODDS + MISPRINT_ODDS:
+		var kind := Catalog.Rarity.PRISM if roll < ALT_ART_ODDS + PRISM_ODDS else Catalog.Rarity.MISPRINT
+		var base := box * Catalog.PER_SET + rng.randi_range(0, Catalog.PER_SET - 1)
+		hand.append(Catalog.extra(base, kind))
 
 
 ## Put a new box out once the old one is empty. Returns true if it did.
@@ -245,14 +283,16 @@ func put_common(card: int) -> Dictionary:
 	var result := {"to": "jar", "jar": jar, "ticket": -1}
 	if jar >= JAR_SIZE:
 		jar -= JAR_SIZE
-		tickets[best_box] += 1
-		result["ticket"] = best_box
+		var prize := row_prize(best_box)
+		tickets[prize] += 1
+		result["ticket"] = prize
 	return result
 
 
 func keep(card: int) -> Dictionary:
 	if not can_keep(card):
 		return {}
+	_reviewing = false
 	hand.erase(card)
 	return _bind(card)
 
@@ -263,11 +303,17 @@ func sell(card: int) -> int:
 	cents += earned
 	stats["sold"] += 1
 	stats["earned"] += earned
-	last_sale = {"card": card, "cents": earned}
+	# Confirming a sale during review advances to the previous card. A
+	# duplicate you have to sell again must never bury the earlier sales.
+	if not _reviewing:
+		if not last_sale.is_empty():
+			_earlier_sales.append(last_sale)
+		last_sale = {"card": card, "cents": earned}
+	_reviewing = false
 	return earned
 
 
-## Peel the sticker off the last card sold, as long as no other pack has been opened.
+## Review each sale from this pack once, newest first.
 func can_take_back() -> bool:
 	return not last_sale.is_empty() and hand.is_empty() and cents >= last_sale["cents"]
 
@@ -279,7 +325,9 @@ func take_back() -> int:
 	cents -= last_sale["cents"]
 	stats["sold"] -= 1
 	stats["earned"] -= last_sale["cents"]
-	last_sale = {}
+	last_sale = _earlier_sales.pop_back() if not _earlier_sales.is_empty() else {}
+	_reviewing = true
+	hand_box = Catalog.set_of(card)
 	hand.append(card)
 	return card
 
@@ -298,17 +346,16 @@ func set_count(box: int) -> int:
 	return total
 
 
-## Which box a finished row pays out in. Around the House is already free, so its
-## rows pay with a pack from The Garage. Every other row pays from its own box.
+## A free box pays a pack from the first paid box on the same shelf.
 static func row_prize(box: int) -> int:
-	return maxi(box, 1)
+	return box + 1 if Catalog.tier(box) == 0 else box
 
 
 func _bind(card: int) -> Dictionary:
 	var box := Catalog.set_of(card)
 	binder[card] = true
 	var result := {"to": "binder", "row": -1, "ticket": -1, "gold": -1, "bonus": 0}
-	if Catalog.slot_of(card) == Catalog.GOLD_SLOT:
+	if Catalog.is_extra(card) or Catalog.slot_of(card) == Catalog.GOLD_SLOT:
 		return result
 	var row := Catalog.row_of(card)
 	var row_key := box * Catalog.ROWS + row
@@ -336,51 +383,107 @@ func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "rng": str(rng.state), "cents": cents, "boxes": boxes,
 		"binder": binder.keys(), "jar": jar, "tickets": tickets, "rows": rows_done.keys(),
 		"sets": sets_done.keys(), "best": best_box, "hand": hand, "hand_box": hand_box,
-		"last_sale": last_sale, "stats": stats}
+		"last_sale": last_sale, "earlier_sales": _earlier_sales, "reviewing": _reviewing,
+		"stats": stats, "duel": duel}
 
 
 ## Returns null for anything that isn't a complete, sensible save.
 static func from_dict(data: Dictionary) -> Shop:
-	if int(data.get("version", 0)) != SAVE_VERSION:
+	var version := int(data.get("version", 0))
+	if version != 1 and version != SAVE_VERSION:
 		return null
-	for key in ["rng", "cents", "boxes", "binder", "jar", "tickets", "rows", "sets", "best", "hand", "stats"]:
-		if not data.has(key):
+	# Version 1 has exactly the original shelf. Deal the new shelves from the
+	# player's saved state, then restore the RNG for their next pack.
+	var total := Catalog.GROUP_SIZE if version == 1 else Catalog.box_count()
+	for key in ["boxes", "tickets", "binder", "rows", "sets", "hand"]:
+		if not data.get(key) is Array:
 			return null
-	var shop := Shop.new(0)
-	var total := Catalog.box_count()
 	if data["boxes"].size() != total or data["tickets"].size() != total:
 		return null
+	if not data.has_all(["rng", "cents", "jar", "best"]) or not data.get("stats") is Dictionary:
+		return null
+	if not data.get("duel", {}) is Dictionary or not data.get("last_sale", {}) is Dictionary:
+		return null
+	var shop := Shop.new(str(data["rng"]).hash())
 	shop.rng.state = str(data["rng"]).to_int()
 	shop.cents = maxi(0, int(data["cents"]))
+	shop.jar = int(data["jar"])
+	shop.best_box = int(data["best"])
+	shop.hand_box = int(data.get("hand_box", 0))
+	if shop.jar < 0 or shop.jar >= JAR_SIZE or shop.best_box < 0 or shop.best_box >= total:
+		return null
+	if shop.hand_box < 0 or shop.hand_box >= total or data["hand"].size() > 6:
+		return null
 	for box in total:
+		if not data["boxes"][box] is Dictionary:
+			return null
 		var saved: Dictionary = data["boxes"][box]
-		if saved["packs"].size() != PACKS:
+		if not saved.get("packs") is Array or saved["packs"].size() != PACKS or not saved.has("helped"):
 			return null
 		var packs := []
 		for pack in saved["packs"]:
 			if pack == null:
 				packs.append(null)
 				continue
+			if not pack is Dictionary or not pack.has("wrap") or not pack.get("cards") is Array:
+				return null
+			if pack["cards"].size() != 5:
+				return null
 			var cards: Array[int] = []
 			for card in pack["cards"]:
+				if not _saved_card(card, version) or Catalog.set_of(card) != box or Catalog.is_extra(card):
+					return null
 				cards.append(int(card))
 			packs.append({"cards": cards, "wrap": float(pack["wrap"])})
 		shop.boxes[box] = {"packs": packs, "helped": bool(saved["helped"])}
 		shop.tickets[box] = int(data["tickets"][box])
+		if shop.tickets[box] < 0:
+			return null
 	for card in data["binder"]:
+		if not _saved_card(card, version):
+			return null
 		shop.binder[int(card)] = true
 	for key in data["rows"]:
 		shop.rows_done[int(key)] = true
 	for key in data["sets"]:
 		shop.sets_done[int(key)] = true
-	shop.jar = int(data["jar"])
-	shop.best_box = int(data["best"])
 	for card in data["hand"]:
+		if not _saved_card(card, version) or Catalog.set_of(card) != shop.hand_box:
+			return null
 		shop.hand.append(int(card))
-	shop.hand_box = int(data.get("hand_box", 0))
-	var sale: Dictionary = data.get("last_sale", {})
-	if not sale.is_empty():
-		shop.last_sale = {"card": int(sale["card"]), "cents": int(sale["cents"])}
+	var earlier = data.get("earlier_sales", [])
+	var last: Dictionary = data.get("last_sale", {})
+	if not earlier is Array or earlier.size() > 5 or (last.is_empty() and not earlier.is_empty()):
+		return null
+	for sale in earlier:
+		if not _saved_sale(sale, version):
+			return null
+		shop._earlier_sales.append({"card": int(sale["card"]), "cents": int(sale["cents"])})
+	if not last.is_empty():
+		if not _saved_sale(last, version):
+			return null
+		shop.last_sale = {"card": int(last["card"]), "cents": int(last["cents"])}
+	shop._reviewing = bool(data.get("reviewing", false))
+	if shop._reviewing and shop.hand.size() != 1:
+		return null
 	for key in shop.stats:
 		shop.stats[key] = int(data["stats"].get(key, 0))
+	shop.duel = data.get("duel", {}).duplicate(true)
+	if shop.duel.has("wins"):
+		shop.duel["wins"] = int(shop.duel["wins"])
 	return shop
+
+
+static func _saved_card(card: Variant, version: int) -> bool:
+	if not (card is int or card is float) or card != int(card):
+		return false
+	if version == 1:
+		return card >= 0 and card < Catalog.GROUP_SIZE * Catalog.PER_SET
+	return Catalog.valid(int(card))
+
+
+static func _saved_sale(sale: Variant, version: int) -> bool:
+	if not sale is Dictionary or not _saved_card(sale.get("card"), version):
+		return false
+	var amount = sale.get("cents")
+	return (amount is int or amount is float) and amount == int(amount) and amount > 0

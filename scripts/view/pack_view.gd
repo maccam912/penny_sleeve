@@ -48,8 +48,9 @@ func _init(which := 0) -> void:
 		add_child(part)
 	_back.visible = false
 	_strip.visible = false
+	var wrapper := load("res://assets/art/pack_%s.webp" % Catalog.box_id(box))
 	for part: MeshInstance2D in [_front, _strip, _back]:
-		part.material.set_shader_parameter("print_tex", Art.art("pack_" + Catalog.box_id(box)))
+		part.material.set_shader_parameter("print_tex", wrapper)
 		part.material.set_shader_parameter("crease", Art.map("crease"))
 		part.material.set_shader_parameter("seed", seed)
 	apply()

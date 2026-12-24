@@ -1,0 +1,342 @@
+{
+"sets": [
+{"id": "crown", "name": "Tempest Crown", "price": 0, "sell": [0, 25, 120, 400, 4000],
+ "rows": [
+  {"title": "Fair-weather cumulus", "cards": [
+   ["Sneeze", "Keep him out of the hayloft until the pollen settles."],
+   ["Kestrel Drake", "Ask any falconer why the good gloves reach the elbow."],
+   ["Mara of High Pass", "She taught him to fly. Now he waits for her at every summit."],
+   ["Castle Cumulus", "The king built his keep beneath the one cloud that stayed put."],
+   ["Dawnwing", "At first light she splits the clouds to let the day through."]]},
+  {"title": "Mountain mist", "cards": [
+   ["Shale Ambush", "The very first raindrop opens two golden eyes."],
+   ["Pip, Flock Caller", "One whistle brings the sheep. Two bring the reason they ran."],
+   ["Pineyard Wyrm", "Fog lends the old bones a body until noon."],
+   ["Lunar Mothdrake", "Pilgrims cover their lamps when the mist turns silver."],
+   ["Vale of Scales", "From the pass you can see the whole valley breathing."]]},
+  {"title": "Mountain wave", "cards": [
+   ["Leaf Skipper", "He rides the first gust of autumn all the way south."],
+   ["Rook of the Spire", "His arrows bend with the wind. So does his aim."],
+   ["Silk Current", "When it turns in its sleep the palace flags change course."],
+   ["Spire Griffin", "The weathervane snaps at anyone who climbs up to fix it."],
+   ["Funnel Maw", "It swallowed a windmill. Some nights you can hear the gears."]]},
+  {"title": "Hailstones", "cards": [
+   ["Hail Hatchling", "Look for the one hailstone that rolls uphill."],
+   ["Nessa Icehook", "She hunts by ear in the minute between hail and silence."],
+   ["Cobalt Rime", "An old drake grows a new point on each horn every winter."],
+   ["Shardwake", "Where it sheds its scales, hail falls in perfect squares."],
+   ["The Red Thaw", "For twelve heartbeats the snow falls upward as steam."]]},
+  {"title": "Supercell", "cards": [
+   ["Static Snack", "The tiny ones chew sparks until their horns come in."],
+   ["Nine Rods", "He can call the lightning back. Usually."],
+   ["Coppercoil", "Every bell in the city rings when she shakes her head."],
+   ["The Turning Sky", "The storm circles its nest. The nest is three towns wide."],
+   ["Sir Fulmin", "A knight may draw the sky's sword only once."]]}],
+ "gold": ["Scarlet Regent", "He won the crown by making the thunder answer to a whisper."]},
+
+{"id": "wood", "name": "Foxfire Wood", "price": 200, "sell": [0, 50, 240, 800, 8000],
+ "rows": [
+  {"title": "Sunbeams", "cards": [
+   ["Acorn Page", "The oaks send him to see if spring can be trusted."],
+   ["Flutterbrush", "She sleeps in the stripes of light between the trees."],
+   ["Briar Bow", "At noon the forest is full of arrows waiting to be nocked."],
+   ["Apple Bride", "Her wedding lasts as long as the orchard is white."],
+   ["Hart of Morning", "Count the beams between its antlers to find your way home."]]},
+  {"title": "Sunshower", "cards": [
+   ["Sir Puddle", "Every toadstool is a watchtower when you're two inches tall."],
+   ["Glimmercap", "If you follow his lamp, keep one foot on the path."],
+   ["Otter Aunt", "On rainy days she delivers the river's youngest by hand."],
+   ["Nine White Tails", "The first tail brings the sun. The last brings back the rain."],
+   ["Fox Wedding", "If it rains in sunshine, leave the little road to the guests."]]},
+  {"title": "Autumn gusts", "cards": [
+   ["Wish Puff", "Someone wished for a friend. Here he comes."],
+   ["Maple Pilot", "He knows how to steer. Landing is up to the wind."],
+   ["Lord October", "At his nod the forest puts on red."],
+   ["Rustlewing", "When the leaves blow east and one blows west, duck."],
+   ["Rootwalker", "Once a century a gale blows hard enough to move the orchard."]]},
+  {"title": "Hoarfrost", "cards": [
+   ["Thimble Sage", "His whole winter fits on the tip of a whisker."],
+   ["Snowbell", "She dances the last dance before the pond seals over."],
+   ["Bough Wolf", "The pack hunts only when every branch wears white."],
+   ["Grandma Flurry", "She starts at the toes of the hills and knits up."],
+   ["Glass Antlers", "The frost cracks when it hears his name."]]},
+  {"title": "Dry lightning", "cards": [
+   ["Chitin Lancer", "The first duel of summer takes place on a blade of grass."],
+   ["Arc Tail", "For one bright second you can see where he hid every nut."],
+   ["Harp of Thunder", "Her lowest string runs through the roots of the wood."],
+   ["Canopy Troll", "At each flash he stands one tree nearer."],
+   ["Owl of the Rift", "The old oak splits. Something inside opens both eyes."]]}],
+ "gold": ["Queen of Rings", "She keeps one blue butterfly for each year of the forest."]},
+
+{"id": "sea", "name": "Salt & Squall", "price": 1000, "sell": [0, 250, 1200, 4000, 40000],
+ "rows": [
+  {"title": "Green flash", "cards": [
+   ["Skimming Dart", "The faster it flies, the longer the sun stays up."],
+   ["Red Nell", "She sold the sunset twice in the same port."],
+   ["Sea Unicorn", "When the sea is flat, its horn stitches sky to water."],
+   ["Last Green Light", "One green spark at sundown opens the drowned city's gates."],
+   ["Reef Cavalier", "He stands watch until the last of the light sinks."]]},
+  {"title": "Cloudburst", "cards": [
+   ["Pearl Keeper", "He has a whole ocean and a favorite drop."],
+   ["Little Trawl", "She baits the hook with rain and fishes for clouds."],
+   ["Lilt of the Reef", "The harder it rains, the more voices join her song."],
+   ["Curtain of Rain", "Every boat that sails through comes back with a different crew."],
+   ["Lantern Kraken", "In a downpour, count the harbor lights. Eight too many?"]]},
+  {"title": "Waterspout", "cards": [
+   ["Forktail Gull", "It steals the wind from the sails and the lunch from your hand."],
+   ["Captain Ink", "He can hold the wheel, a grudge and six other things."],
+   ["Conch Herald", "Three notes for safe passage. Two if you should turn back."],
+   ["Whitecap Mare", "She races the fleet until the first hoof touches sand."],
+   ["Spiral Passage", "The quickest way to the sky docks starts at sea level."]]},
+  {"title": "Freezing spray", "cards": [
+   ["Seal Prince", "His kingdom drifts another mile south each day."],
+   ["Glassclaw", "An hour in freezing spray gives him a fresh coat of armor."],
+   ["Keel Hunter", "She can hear a harpoon fall through six leagues of ice."],
+   ["The Still Fleet", "Every mast points north. The flags are frozen pointing down."],
+   ["Floe Breaker", "Sailors follow its wake for one safe hour each winter."]]},
+  {"title": "Hurricane", "cards": [
+   ["Live Wire", "Something in the bilge is flashing back at the sky."],
+   ["Anchor Bearer", "To save the ship he chained it to the ocean floor."],
+   ["Lord of the Shoals", "He calls the roll of the drowned between thunderclaps."],
+   ["Hurricane Eye", "In the still center, a sailor can hear a prayer from shore."],
+   ["Wreck Hermit", "When he outgrows a ship, the tide brings him a bigger one."]]}],
+ "gold": ["Orra, Deep Coil", "The first maps drew her along the edge. She kept growing."]},
+
+{"id": "signal", "name": "Signal Lost", "price": 5000, "sell": [0, 1250, 6000, 20000, 200000],
+ "rows": [
+  {"title": "Heat shimmer", "cards": [
+   ["Jackalope", "If it asks for your canteen, take a smaller trail home."],
+   ["Ranger Bell", "She keeps a second logbook for the calls nobody believes."],
+   ["Cornstalk Cat", "It only comes out when the heat makes the fence posts dance."],
+   ["Mirage Mile", "Keep driving. You've already stopped at this exit twice."],
+   ["Bigfoot", "Every clear photo turns out to be of the pine beside him."]]},
+  {"title": "Night drizzle", "cards": [
+   ["Loveland Frog", "At midnight he crosses the road to switch the sprinklers off."],
+   ["Culvert Eyes", "Maintenance counted six eyes. The bridge has five drains."],
+   ["The Raincoat", "His hat stays dry. So does the pavement under his feet."],
+   ["Loch Dweller", "The first ripple is a fish. The next one circles the boat."],
+   ["Marsh Candles", "The blue ones lead to shore. Nobody knows about the others."]]},
+  {"title": "Tornado watch", "cards": [
+   ["Night Glider", "When the trees bend, it sails from porch to porch."],
+   ["Milepost Mike", "He's seen the same thing on both coasts in one night."],
+   ["Hoop Serpent", "Watch how the wheat bends. Something is swimming upstream."],
+   ["Rope Tornado", "The radio says to take shelter. The basement radio says run."],
+   ["Pine Barrens Devil", "Hoofprints stop at the fence and start again on the roof."]]},
+  {"title": "Ice fog", "cards": [
+   ["Snow Gnawer", "It keeps the trails clear of fallen trees and unattended skis."],
+   ["Last Chair", "He waves from the lift every time the power goes out."],
+   ["Yeti", "When his trail disappears, look straight up."],
+   ["The Tall Quiet", "The cabin moved a foot. Then the other foot came down."],
+   ["Light Pillars", "Everyone saw the lights. Only one family saw the ladder."]]},
+  {"title": "Ball lightning", "cards": [
+   ["Uninvited Spark", "It drifted through a closed door and waited for an answer."],
+   ["Route Six Visitor", "Her map shows a gas station where the moon should be."],
+   ["Chupacabra", "After thunder the goats sleep in the kitchen."],
+   ["Field Recording", "The tape is blank except for the sound of cows taking off."],
+   ["Black Shuck", "Lightning casts two shadows. Both are running toward you."]]}],
+ "gold": ["Mothman", "The bridge went quiet. Two red lights blinked in unison."]},
+
+{"id": "sand", "name": "Sun & Glass", "price": 25000, "sell": [0, 6250, 30000, 100000, 1000000],
+ "rows": [
+  {"title": "Solar halo", "cards": [
+   ["Halo Kit", "Two ears to hear the sun coming over the dunes."],
+   ["Saffron Scout", "Her hawk can spot a single coin from the edge of noon."],
+   ["Plume Lion", "His tail opens when the sand is too hot for shadows."],
+   ["Ring of Noon", "When the sun wears a ring the palace accepts visitors."],
+   ["Riddle Keeper", "She asks a new question each time the halo closes."]]},
+  {"title": "Virga", "cards": [
+   ["Blue Frill", "It drinks the drops that never reach the ground."],
+   ["Dew Scarab", "Every morning it rolls the last bead of water toward home."],
+   ["Cloud Broker", "He can sell the same rain to three villages before it falls."],
+   ["Vanishing Rain", "The well is empty. A mile above it, the sky is pouring."],
+   ["Oasis Djinn", "His reflection arrives three days before the water does."]]},
+  {"title": "Dust devils", "cards": [
+   ["Silk Cobra", "Wind fills its hood like the sail of a little ship."],
+   ["Dune Lancer", "He follows tracks in the air after the sand blows smooth."],
+   ["Dancing Dust", "It spins on one toe until it finds a partner."],
+   ["Sting Vulture", "The shadow of a bird. The sting of a scorpion."],
+   ["Ruby Manticore", "When the sand turns red, the caravan goes silent."]]},
+  {"title": "Desert snow", "cards": [
+   ["Thorn Mouse", "It keeps a tiny winter between the cactus spines."],
+   ["Glass Oryx", "Its horns point to the last ice in the desert."],
+   ["Hail Charmer", "Every stone falls still in the air to hear her sing."],
+   ["Snow on the Domes", "For one night the old city remembers the mountains."],
+   ["Two Horizons", "One head sees the coming storm. The other remembers the way."]]},
+  {"title": "Haboob", "cards": [
+   ["Spark Bat", "It lights the lamps one by one as the dust rolls in."],
+   ["Laughing Arc", "The lightning skips from horn to horn when it laughs."],
+   ["Bright Guard", "She keeps a spear of daylight for the dark inside the storm."],
+   ["Wall of Sand", "The whole horizon rose and came to meet us."],
+   ["Threefold Hunger", "One mouth eats the wind. Two are still hungry."]]}],
+ "gold": ["Dawn Simurgh", "Every feather that falls becomes a new morning somewhere."]},
+
+{"id": "ice", "name": "Frost March", "price": 0, "sell": [0, 25, 120, 400, 4000],
+ "rows": [
+  {"title": "Sun Dogs", "cards": [
+   ["Solstice Puffin", "Six months to catch the sun. One sneeze to lose it."],
+   ["Sable, Lead Fox", "All eight hounds follow her. So do their shadows."],
+   ["Inga, Snow Reader", "She can tell you who crossed this drift next Tuesday."],
+   ["Three Dawns", "At the third sunrise the sled team splits in three."],
+   ["The Noon Elk", "Each spring a new branch of daylight grows on his crown."]]},
+  {"title": "Freezing Rain", "cards": [
+   ["Bracken Calf", "Four days of sleet and his knees are still dry."],
+   ["Mira of the Thaw", "She saves the first warm drop for her grandmother."],
+   ["Needle of the Sea", "Each dive sews another island to the mainland."],
+   ["Forest of Glass", "The smallest twig rings all the way to the coast."],
+   ["Ivory Keep", "The duke wakes to a different harbor every morning."]]},
+  {"title": "Downslope Winds", "cards": [
+   ["Snow Bunting", "The wind lends her a mile for every inch she flies."],
+   ["Prince Ermine", "That cape once belonged to a much taller prince."],
+   ["Ropekeeper Liv", "Three climbers went up. Four tugs came back."],
+   ["The White Curl", "The mountain rolls up its blanket at dawn."],
+   ["Owl of the Pack", "Hear a howl above you and keep your eyes on the trail."]]},
+  {"title": "Diamond Dust", "cards": [
+   ["Rime Gnome", "He braids the first frost into the beards of sleeping kings."],
+   ["Bubble Cub", "She keeps her first roar in a little glass ball."],
+   ["The Winter Bride", "Every flake in her veil fell on the same wedding day."],
+   ["Sixfold Star", "The whole sky signs its name in tiny stars."],
+   ["Jarl of the Falls", "When he laughs, a river bursts its banks."]]},
+  {"title": "Thundersnow", "cards": [
+   ["Spark Hare", "Her footprints glow violet for a minute. Run."],
+   ["Bolt Raven", "He carries the flash. His brother brings the noise."],
+   ["Astrid the Wall", "Two dents from giants. A third from the sky."],
+   ["Midnight Fjord", "For one bright second the drowned village stands again."],
+   ["Crown of Thunder", "Even the aurora gives this bear a wide berth."]]}],
+ "gold": ["The Walking City", "At dusk the houses sway as the mammoth kneels to drink."]},
+
+{"id": "sky", "name": "Cloud Cities", "price": 200, "sell": [0, 50, 240, 800, 8000],
+ "rows": [
+  {"title": "Fair Cumulus", "cards": [
+   ["Pip, Air Courier", "If the envelope smells of tuna, expect a delay."],
+   ["Nell of Dock Nine", "She learned to land on a roof the width of a scarf."],
+   ["Clockwork Pilot", "Seven turns of the key will take you past the moon."],
+   ["Cloud Harbor", "The harbor moves east at noon. The city follows."],
+   ["Festival Carp", "Last year's parade is still trying to catch up."]]},
+  {"title": "Low Stratus", "cards": [
+   ["Umbrella Bat", "Her whole colony fits under one very proud uncle."],
+   ["Old Brass", "His left wing whistles. He prefers it that way."],
+   ["Rain Distiller", "One drop for a garden, two for an inland sea."],
+   ["The Missing Bells", "Somewhere in that low gray cloud, it is always noon."],
+   ["Cathedral Ray", "The choir starts when her shadow crosses the spire."]]},
+  {"title": "Mountain Waves", "cards": [
+   ["Kite Apprentice", "He packed lunch for two in case he met the wind."],
+   ["Rotor No. 6", "Five earlier models still circle the same chimney."],
+   ["Captain Citrine", "Her flag is yellow. So is the sky after she fires."],
+   ["Lenticular Fleet", "The mountain has been expecting company all week."],
+   ["Whale of the West", "A deep breath and the whole crew pops up a deck."]]},
+  {"title": "Nacreous Clouds", "cards": [
+   ["Ace Pigeon", "One perfect landing earned him a statue to sit on."],
+   ["Snowball Sentry", "The children gave him orders to defend the fort."],
+   ["Roofline Racer", "One wrong turn and supper is three streets below."],
+   ["Nacreous Veil", "The sky keeps a little color for after closing time."],
+   ["The Brass Owl", "These wings last moved when the city was a village."]]},
+  {"title": "Mammatus", "cards": [
+   ["Static Jelly", "A friendly handshake can light a whole apartment."],
+   ["Vera, Live Wire", "She knots the loose ends of a thunderstorm together."],
+   ["Tower Guard", "The tallest citizen takes the first bolt."],
+   ["The Hanging Sea", "Every cloud has a belly full of borrowed rain."],
+   ["Scarlet Current", "The finish line is wherever the lightning strikes."]]}],
+ "gold": ["Griffin Regent", "He was offered the throne. He chose the weather vane."]},
+
+{"id": "monsoon", "name": "Jade Monsoon", "price": 1000, "sell": [0, 250, 1200, 4000, 40000],
+ "rows": [
+  {"title": "Sun Shafts", "cards": [
+   ["Paddy Turtle", "Harvest comes early if he takes the sunny path."],
+   ["Orchard Thief", "An orange in each hand and one more in his grin."],
+   ["Dancer of Beams", "She cuts the sunlight into ribbons for the festival."],
+   ["Bamboo Cathedral", "Only the cicadas know when the doors will open."],
+   ["The Gilded Tiger", "Her stripes disappear in the light between the stalks."]]},
+  {"title": "Monsoon Rain", "cards": [
+   ["River Kappa", "He bows under the lily pad to keep the rain in his dish."],
+   ["Straw Spirit", "A farmer left a coat by the gate. It followed him home."],
+   ["Keeper of Dikes", "He trusts the buffalo to remember where the road was."],
+   ["Terrace Cascade", "For one afternoon every field is a waterfall."],
+   ["Master Whiskers", "The river rises a handspan when he rolls over."]]},
+  {"title": "Autumn Gusts", "cards": [
+   ["Shrine Dragonfly", "She ferries wishes upstream against the autumn wind."],
+   ["Leaf Tanuki", "He can become anyone, provided they have a tail."],
+   ["Silk Duelist", "By the time the ribbon lands, the duel is over."],
+   ["Maple Vortex", "A thousand red leaves take the long way down."],
+   ["Lord of the Tengu", "He stole the north wind to cool a bowl of noodles."]]},
+  {"title": "Hoarfrost", "cards": [
+   ["Spring Macaque", "He will leave the bath when the mountain stops steaming."],
+   ["Bamboo Snowling", "A lump of snow sneezed. The woodcutter bowed."],
+   ["Yuki-onna", "Her breath writes a farewell on the inside of your window."],
+   ["Silver Veins", "Winter traces every path the summer took."],
+   ["Pagoda Serpent", "Count the coils to find out how tall the temple used to be."]]},
+  {"title": "Typhoon", "cards": [
+   ["Blue Raiju", "He sleeps in a hollow tree until the sky calls him home."],
+   ["Drummer Ren", "One beat to wake the hills. Two to wake the tiger."],
+   ["The Violet Oni", "He insists the storm started it."],
+   ["Night of Tiles", "Every roof in the village lands one house to the east."],
+   ["Tiger of the Bolt", "For a heartbeat, every puddle holds a pair of golden eyes."]]}],
+ "gold": ["Jade Kirin", "A hundred lilies bloom where one hoof touched the water."]},
+
+{"id": "ash", "name": "Ash Season", "price": 5000, "sell": [0, 1250, 6000, 20000, 200000],
+ "rows": [
+  {"title": "Red Sun", "cards": [
+   ["Basalt Skink", "Follow the glowing stripes to the warm side of the mountain."],
+   ["Flicker, Ash Imp", "The first flame at the feast always gets a dance."],
+   ["Shield of Noon", "The sun once struck his shield and woke a second dawn."],
+   ["Smoke Eclipse", "The crows have called it evening three times today."],
+   ["Ram of the Forge", "A curl of his horn bought the smith a kingdom."]]},
+  {"title": "Ash Rain", "cards": [
+   ["Puddle Imp", "The harder he scrubs, the blacker the rain gets."],
+   ["Sulfur Toad", "He saves his brightest croak for the darkest night."],
+   ["Anvil Mae", "She quenches each blade in a different downpour."],
+   ["The Lahar", "The old riverbed remembers the way to town."],
+   ["Cinder Warden", "Molten rain polishes the scales along her back."]]},
+  {"title": "Fire Whirl", "cards": [
+   ["Mask of Embers", "One red face in a city of soot. Then the wind turns."],
+   ["Lantern Bat", "His cave lights up at dusk as the colony stirs."],
+   ["Furnace Vulture", "A little of the last sun still burns between his ribs."],
+   ["Pillar of Flame", "The wind finds a spark and teaches it to stand."],
+   ["Hound of Hades", "Three heads, one scent, and a fierce dispute over dinner."]]},
+  {"title": "Volcanic Winter", "cards": [
+   ["White Ears", "Two small flags of truce above the blackened snow."],
+   ["Coal Goblin", "He keeps one ember tucked behind his knee for spring."],
+   ["Woman in Gray", "She walks the ash fields calling the names of flowers."],
+   ["Two Winters", "One flake melts on your glove. The other leaves a mark."],
+   ["The Glacial Jarl", "A war horn sounds beneath the ice each time it cracks."]]},
+  {"title": "Volcanic Lightning", "cards": [
+   ["Wisp of Bone", "Blue means the little ghost has found a friend."],
+   ["Obsidian Giant", "His heart beats in the instant between two flashes."],
+   ["Oracle of Fire", "She counts the seconds until the mountain answers."],
+   ["Crater Tempest", "Lightning climbs the column like roots seeking rain."],
+   ["Iron Centipede", "One flash per footstep. Nobody has seen the last leg."]]}],
+ "gold": ["The Caldera King", "He wears the face of the last god to close the crater."]},
+
+{"id": "stars", "name": "Star Tide", "price": 25000, "sell": [0, 6250, 30000, 100000, 1000000],
+ "rows": [
+  {"title": "Solar Corona", "cards": [
+   ["Lizard of Dawn", "When startled, it sheds its tail and leaves a star behind."],
+   ["Tala, Sky Watch", "She charts the stars that stay out past sunrise."],
+   ["The Bronze Seer", "He cups tomorrow's sun to see how warm the day will be."],
+   ["Ring of Day", "A mountain casts its shadow straight into the sky."],
+   ["Pegasus Ascendant", "He clears the horizon in a stride and the sun in two."]]},
+  {"title": "Moonbow", "cards": [
+   ["Comet Newt", "Caught a falling star. Hiccupped for a week."],
+   ["Moonwalker Lio", "The first drop on her visor changed the whole mission."],
+   ["Squid of Light", "Somewhere in this rain, eight arms are tying knots."],
+   ["Midnight Rainbow", "Only the waterfall can see where the colors end."],
+   ["The Long Swimmer", "Her calves learn the constellations by tracing her back."]]},
+  {"title": "Solar Wind", "cards": [
+   ["Orbit Kitten", "Three tiny moons chase the tip of her tail."],
+   ["Red Voyager", "The sailmaker promised this cloak could take him home."],
+   ["Comet Lancer", "Its mount rounds the sun once in a knight's lifetime."],
+   ["Aurora Curtains", "Tonight the stars are putting on a play."],
+   ["Wolf of Sundown", "He has tasted the sun once. Every eclipse is another try."]]},
+  {"title": "Noctilucent Clouds", "cards": [
+   ["Polar Sea Star", "Its five arms point to five different north poles."],
+   ["Surveyor Eleven", "Each winter it sends home a new word for snow."],
+   ["Crystal Envoy", "Four hands unfold a map of the ice beneath your feet."],
+   ["Noctilucent Sea", "The lake is dark. The sky above still remembers the sun."],
+   ["Racer of Rings", "Each silver hoof strikes a tiny moon from the ice."]]},
+  {"title": "Red Sprites", "cards": [
+   ["Pebble, the Comet", "It's a long way down. Pebble loves every second."],
+   ["Stormwalker", "Her crew counts five suits in the red flash. They sent four."],
+   ["The Watching Dark", "A dozen eyes blink. A dozen stars go out."],
+   ["Scarlet Sprites", "From above, a thunderstorm looks like a forest in bloom."],
+   ["World Eel", "The last light of a planet curves around its teeth."]]}],
+ "gold": ["Mother of Spirals", "She gives each galaxy a gentle spin and lets it go."]}
+]}

@@ -197,7 +197,7 @@ func _draw_front() -> void:
 	var accent: Color = Look.ACCENT[box]
 	for i in 5:
 		_front.draw_style_box(Look.box(Color(0, 0, 0, 0.10), 14 + i * 3), lip.grow_individual(i * 3.0, i * 2.0, i * 3.0, i * 5.0))
-	_front.draw_texture_rect(Art.art("lip_" + Catalog.box_id(box)), lip, false)
+	_front.draw_texture_rect(Art.art("lip_" + Catalog.box_id(Catalog.tier(box))), lip, false)
 	_front.draw_style_box(Look.box(Color.TRANSPARENT, 5, Color(accent, 0.9), 3), lip)
 	var middle := lip.get_center().y
 	var tag := 24 + int(blink * 3.0)

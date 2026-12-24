@@ -2,7 +2,8 @@ class_name Art
 extends RefCounted
 ## Finds and loads pictures. Card art loads in the background, from the moment a pack is lifted.
 
-const FRAMES := ["common", "rare", "shiny", "bleed", "gold"]
+const FRAMES := ["common", "rare", "shiny", "bleed", "gold", "rare", "shiny", "gold"]
+const PRINTS := ["misprint", "prism", "alt"]
 
 ## Card pictures kept ready, about four packs' worth. Older ones are let go.
 const READY := 80
@@ -40,9 +41,16 @@ static func material(name: String) -> ShaderMaterial:
 
 
 static func card_files(card: int) -> Dictionary:
-	var id := Catalog.box_id(Catalog.set_of(card))
+	var box := Catalog.set_of(card)
+	var id := Catalog.box_id(box)
 	var slot := Catalog.slot_of(card)
 	var name := "%s_%02d" % [id, slot]
+	if box >= Catalog.GROUP_SIZE:
+		var image := id + "_alt" if Catalog.rarity(card) == Catalog.Rarity.ALT_ART else name
+		return {
+			"backdrop": "res://assets/cards/sky_%s.webp" % image,
+			"title": "res://assets/cards/text_%s.webp" % name,
+		}
 	return {
 		"backdrop": "res://assets/cards/back_%s_%d.webp" % [id, Catalog.row_of(card)],
 		"object_color": "res://assets/cards/object_%s.webp" % name,

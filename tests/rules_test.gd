@@ -13,55 +13,142 @@ func check(ok: bool, what: String) -> void:
 func _init() -> void:
 	catalog()
 	fresh_boxes()
+	discoveries()
 	labels_and_free_packs()
 	quiet_help()
 	rows_sets_and_jar()
 	selling()
+	review_pack()
 	saving()
+	original_save()
 	print("Rules: ", "ok" if failures == 0 else "%d failures" % failures)
 	quit(mini(failures, 1))
 
 
 func catalog() -> void:
-	check(Catalog.box_count() == 5, "five boxes")
+	check(Catalog.box_count() == 15, "three shelves of five boxes")
+	for variant in Art.PRINTS:
+		check(ResourceLoader.exists("res://assets/art/edition_%s.webp" % variant), "edition mark exists: " + variant)
 	var names := {}
-	for box in 5:
+	for box in Catalog.box_count():
+		check(Catalog.price(box) == [0, 200, 1000, 5000, 25000][Catalog.tier(box)], "each shelf offers all prices")
 		var count := [0, 0, 0, 0, 0]
 		for slot in Catalog.PER_SET:
 			var card := box * Catalog.PER_SET + slot
 			count[Catalog.rarity(card)] += 1
 			names[Catalog.card_name(card)] = true
-			for path: String in Art.card_files(card).values():
-				check(ResourceLoader.exists(path), "art exists: " + path)
+			check_art(card)
+			check_art(Catalog.extra(card, Catalog.Rarity.MISPRINT))
+			check_art(Catalog.extra(card, Catalog.Rarity.PRISM))
+		if box >= Catalog.GROUP_SIZE:
+			var gold := Catalog.gold_of(box)
+			var alternate := Catalog.extra(gold, Catalog.Rarity.ALT_ART)
+			check_art(alternate)
+			check(Art.card_files(alternate)["backdrop"] != Art.card_files(gold)["backdrop"], "alternate art has its own illustration")
 		check(count == [10, 8, 5, 2, 1], "10 common, 8 rare, 5 shiny, 2 full bleed, 1 gold")
 		for row in 5:
 			var has_shiny := false
 			for column in 5:
 				has_shiny = has_shiny or Catalog.rarity(box * 26 + row * 5 + column) == Catalog.Rarity.SHINY
 			check(has_shiny, "every row needs a shiny")
-	check(names.size() == 130, "130 different names")
-	check([0, 1, 2, 3, 4].map(Catalog.price) == [0, 200, 1000, 5000, 25000], "prices")
+	check(names.size() == Catalog.box_count() * Catalog.PER_SET, "each base card has its own name")
 	check(Catalog.value(4 * 26 + 25) == 1000000 and Catalog.value(4) == 120 and Catalog.value(26 + 2) == 50, "what cards sell for")
 	check(Catalog.money(1000000) == "$10,000" and Catalog.money(1250) == "$12.50" and Catalog.money(5) == "$0.05", "money reads right")
 
 
+func check_art(card: int) -> void:
+	check(Catalog.valid(card), "valid card ID")
+	for path: String in Art.card_files(card).values():
+		check(ResourceLoader.exists(path), "art exists: " + path)
+
+
 func fresh_boxes() -> void:
 	var golds := 0
+	var upgraded := 0
+	var extras := [0, 0, 0, 0, 0, 0, 0, 0]
+	var by_box := {}
+	var free_tail := 0
+	var ticketed := 0
 	var packs := 0
-	for n in 1200:
+	var shines := [0, 0, 0, 0]
+	for n in 400:
 		var shop := Shop.new(n)
-		for box in 5:
-			check(shop.count_left(box, Catalog.Rarity.SHINY) == 2 and shop.count_left(box, Catalog.Rarity.FULL_BLEED) == 1, "2 shiny and 1 full bleed in every box")
-			for pack: Dictionary in shop.boxes[box]["packs"]:
-				var cards: Array = pack["cards"]
+		shop.cents = 10_000_000
+		for box in Catalog.box_count():
+			var shiny := shop.count_left(box, Catalog.Rarity.SHINY)
+			if box < Catalog.GROUP_SIZE:
+				check(shiny == 2, "classic boxes still have two Shinies")
+			else:
+				shines[shiny] += 1
+				check(shop.label(box).begins_with("%d shiny, 1 full bleed" % shiny), "the printed hits match the actual box")
+			check(shop.count_left(box, Catalog.Rarity.FULL_BLEED) == 1, "every box has one Full Bleed")
+			if Catalog.price(box) > 0:
+				shop.tickets[box] = 1
+			for index in Shop.PACKS:
+				var pack: Dictionary = shop.boxes[box]["packs"][index]
+				var hit := Shop.hit_slot(pack)
+				var reason := shop.free_reason(box)
+				check(shop.open(box, index), "every pack can be opened once")
+				var cards := shop.hand
 				packs += 1
-				check(cards.size() == 5, "five cards")
+				check(cards.size() == 5 or cards.size() == 6, "five cards and a possible extra")
 				check(cards.all(func(c: int) -> bool: return Catalog.set_of(c) == box), "cards come from their own set")
-				for i in 4:
-					check(Catalog.rarity(cards[i]) <= Catalog.rarity(cards[i + 1]), "the best card is always last")
+				for i in range(1, cards.size()):
+					check(Catalog.rarity(cards[i - 1]) <= Catalog.rarity(cards[i]), "cards reveal in rarity order")
+					check(cards.find(cards[i]) == i, "no identical cards in a pack")
+				if hit >= 0:
+					check(pack["cards"][hit] in cards, "a surprise never displaces a promised hit")
 				golds += int(Catalog.rarity(cards[4]) == Catalog.Rarity.GOLD)
+				var usual := 3 if cards[4] == Catalog.gold_of(box) else 4
+				upgraded += int(Catalog.rarity(cards[usual - 1]) == Catalog.Rarity.RARE)
+				if cards.size() == 6:
+					var extra := cards.back() as int
+					check(Catalog.is_extra(extra) and Catalog.valid(extra), "a sixth card is always an unlisted print")
+					extras[Catalog.rarity(extra)] += 1
+					by_box[box] = true
+					free_tail += int(reason == "found" and index == Shop.PACKS - 1)
+					ticketed += int(reason == "ticket")
+				shop.hand.clear()
 	var odds := float(packs) / golds
+	check(shines[1] > 800 and shines[2] > 1750 and shines[3] > 800, "weather boxes vary around two Shinies")
 	check(odds > 135.0 and odds < 168.0, "gold in about 1 pack in 150, got 1 in %.0f" % odds)
+	check(upgraded > 4200 and upgraded < 5800, "occasional extra rare among the five")
+	check(extras[Catalog.Rarity.MISPRINT] in range(1350, 1800), "about 1 in 38 has a misprint")
+	check(extras[Catalog.Rarity.PRISM] in range(350, 550), "about 1 in 140 has a Prism")
+	check(extras[Catalog.Rarity.ALT_ART] in range(25, 80), "about 1 in 800 fantasy packs has alternate art")
+	check(by_box.size() == Catalog.box_count() and free_tail > 0 and ticketed > 0, "every box, even its free last pack and tickets, can surprise")
+	print("  ", packs, " packs, ", golds, " Golds, ", extras.slice(Catalog.Rarity.MISPRINT), " unlisted printings by kind.")
+
+
+func discoveries() -> void:
+	var shop := Shop.new(35)
+	var box := 10
+	shop.hand_box = box
+	var base := box * Catalog.PER_SET
+	for i in range(1, 25):
+		shop.keep(base + i)
+	var before := shop.tickets.duplicate()
+	for kind in [Catalog.Rarity.MISPRINT, Catalog.Rarity.PRISM, Catalog.Rarity.ALT_ART]:
+		var original := Catalog.gold_of(box) if kind == Catalog.Rarity.ALT_ART else base
+		var card := Catalog.extra(original, kind)
+		check(Catalog.rarity(card) == kind and Catalog.base_card(card) == original, "a printing has its own ID")
+		check(Catalog.card_name(card) == Catalog.card_name(original) and Catalog.value(card) > Catalog.value(original), "a printing commands a premium")
+		shop.hand.assign([card])
+		var cash := shop.sell(card)
+		var restored := Shop.from_dict(JSON.parse_string(JSON.stringify(shop.to_dict())))
+		check(restored.take_back() == card and restored.cents == 0 and cash > 0, "undo restores the very same printing after saving")
+		shop = restored
+		shop.keep(card)
+		check(shop.owned(card) and not shop.can_keep(card) and shop.can_keep(original), "printing and original collect separately")
+	check(shop.set_count(box) == 24 and shop.tickets == before and shop.sets_done.is_empty(), "no secret slots count for progress")
+	var result := shop.keep(base)
+	check(result["gold"] == Catalog.gold_of(box) and result["ticket"] == 11, "base card alone finishes the set and earns the Gold")
+	var changed := Shop.new(79)
+	changed.cents = 100_000
+	for which in [4, 5, 13, 9, 10]:
+		changed.open(which, 0)
+		changed.hand.clear()
+	check(changed.best_box == 9, "highest price wins across shelves and ties follow recent play")
 
 
 func labels_and_free_packs() -> void:
@@ -77,7 +164,11 @@ func labels_and_free_packs() -> void:
 		check(shop.free_reason(1) == "found" and shop.open(1, shop.present(1)[0]) and shop.cents == before, "the rest is free once every hit is found")
 	shop = Shop.new(4)
 	check(shop.free_reason(0) == "free" and shop.can_buy(0), "the first box is always free")
+	var luck := shop.rng.state
+	for index in Shop.PACKS:
+		shop.lift(5, index)
 	check(not shop.open(1, 0) and shop.boxes[1]["packs"][0] != null, "no money, no pack")
+	check(shop.rng.state == luck, "lifting free packs and declining a purchase cannot reroll the next surprise")
 	shop.cents = 200
 	check(shop.open(1, 0) and shop.cents == 0, "a pack costs what it says")
 	check(not shop.open(0, 0), "finish the cards in hand first")
@@ -147,6 +238,13 @@ func rows_sets_and_jar() -> void:
 	for i in 40:
 		last = shop.put_common(0)
 	check(last["ticket"] == 2 and shop.tickets[2] == 1 and shop.jar == 0, "40 extras buy a pack from the best box opened")
+	shop = Shop.new(8)
+	shop.open(10, 0)
+	var common := shop.hand[0]
+	shop.put_common(common)
+	shop.jar = Shop.JAR_SIZE - 1
+	last = shop.put_common(common)
+	check(last["ticket"] == 11 and shop.tickets[11] == 1, "the jar always earns a paid pack even when only free packs were opened")
 
 
 func selling() -> void:
@@ -155,25 +253,60 @@ func selling() -> void:
 	check(shop.sell(26 + 4) == 240 and shop.cents == 240 and shop.can_take_back(), "selling pays the listed price")
 	check(shop.take_back() == 30 and shop.cents == 0 and shop.hand == [30] and not shop.can_take_back(), "the last sale can be undone")
 	shop.sell(30)
+	check(not shop.can_take_back(), "confirming the same sale ends review")
+	shop.hand.assign([2, 4])
+	shop.sell(4)
+	shop.sell(2)
 	shop.open(0, 0)
-	check(not shop.can_take_back(), "but not once another pack is open")
 	shop.hand.clear()
+	check(not shop.can_take_back(), "opening a new pack closes the previous pack's sale history")
 	check(shop.keep(30).size() > 0 and shop.keep(30).is_empty(), "one of each in the binder")
+
+
+func review_pack() -> void:
+	var shop := Shop.new(88)
+	var bonus := Catalog.extra(0, Catalog.Rarity.MISPRINT)
+	shop.keep(25)
+	shop.hand.assign([4, 25, bonus])
+	shop.sell(bonus)
+	shop.sell(25)
+	shop.sell(4)
+	shop = Shop.from_dict(JSON.parse_string(JSON.stringify(shop.to_dict())))
+	check(shop.take_back() == 4 and shop.take_back() == -1, "review most recent sale once and finish it before the next")
+	shop.keep(4)
+	check(shop.take_back() == 25 and not shop.can_keep(25), "the second sale was a duplicate")
+	shop = Shop.from_dict(JSON.parse_string(JSON.stringify(shop.to_dict())))
+	shop.sell(25)
+	check(shop.take_back() == bonus, "re-selling a duplicate after a restart still lets you recover the extra")
+	shop.keep(bonus)
+	check(shop.take_back() == -1 and shop.owned(bonus) and shop.owned(4), "review ends after the oldest sale")
+	check(shop.cents == Catalog.value(25) and shop.stats["sold"] == 1 and shop.stats["earned"] == shop.cents, "only the confirmed sale remains")
 
 
 func saving() -> void:
 	var shop := Shop.new(11)
 	shop.cents = 123456
+	shop.duel = {"wins": 2}
 	for i in 6:
 		shop.open(2, shop.present(2)[0])
 		while shop.hand.size() > 1:
-			shop.put_common(shop.hand[0])
+			if Catalog.rarity(shop.hand[0]) == Catalog.Rarity.COMMON:
+				shop.put_common(shop.hand[0])
+			else:
+				shop.sell(shop.hand[0])
 		if i < 5:
 			shop.sell(shop.hand[0])
 	var text := JSON.stringify(shop.to_dict())
 	var again := Shop.from_dict(JSON.parse_string(text))
 	check(again != null and JSON.stringify(again.to_dict()) == text, "a save comes back exactly")
 	check(again.hand == shop.hand and again.rng.state == shop.rng.state, "with the cards still in hand and the same luck")
+	check(again.rng.randi() == shop.rng.randi(), "reloading cannot change the next roll")
+	shop.hand.assign([52, 53, 57, 58, 56, Catalog.extra(52, Catalog.Rarity.PRISM)])
+	again = Shop.from_dict(JSON.parse_string(JSON.stringify(shop.to_dict())))
+	check(again.hand == shop.hand and again.duel["wins"] == 2, "unlisted card in progress and duel wins survive reload")
+	var corrupt := shop.to_dict().duplicate(true)
+	corrupt["hand"][0] = Catalog.extra(0, Catalog.Rarity.ALT_ART)
+	check(Shop.from_dict(corrupt) == null, "a nonexistent printing cannot enter a save")
 	check(Shop.from_dict({}) == null and Shop.from_dict({"version": 1}) == null, "a broken save is refused")
 	Disk.path = "user://rules_test.json"
 	Disk.write({"n": 1})
@@ -186,3 +319,37 @@ func saving() -> void:
 	check(Disk.read(good)["n"] == 1, "a damaged save falls back to the one before")
 	for path in [Disk.path, Disk.path + ".old"]:
 		DirAccess.remove_absolute(path)
+
+
+func original_save() -> void:
+	var original := Shop.new(42)
+	original.cents = 12345
+	original.jar = 28
+	for slot in 25:
+		original.keep(slot)
+	original.open(2, 3)
+	original.hand.assign([52, 53, 56])
+	var old := original.to_dict()
+	old["version"] = 1
+	old["boxes"] = old["boxes"].slice(0, 5)
+	old["tickets"] = old["tickets"].slice(0, 5)
+	old.erase("duel")
+	old.erase("reviewing")
+	old.erase("earlier_sales")
+	var migrated := Shop.from_dict(JSON.parse_string(JSON.stringify(old)))
+	check(migrated != null, "the original five-set save still loads")
+	if migrated == null:
+		return
+	check(migrated.hand == original.hand and migrated.hand_box == 2 and migrated.packs_left(2) == 9, "an open vintage pack resumes")
+	check(migrated.cents == original.cents and migrated.jar == 28 and migrated.tickets[1] == 5, "currency and rewards survive")
+	check(migrated.sets_done.has(0) and migrated.owned(25) and migrated.rng.state == original.rng.state, "Gold, binder and RNG survive")
+	check(migrated.boxes.size() == Catalog.box_count() and migrated.packs_left(14) == 10, "new shelves are stocked")
+	original.hand.assign([56])
+	original.sell(56)
+	old["hand"] = []
+	old["cents"] = original.cents
+	old["stats"] = original.stats
+	old["last_sale"] = original.last_sale
+	check(Shop.from_dict(old).take_back() == 56, "the old single sale can still be undone")
+	old["boxes"].pop_back()
+	check(Shop.from_dict(old) == null, "a truncated save is not a vintage save")

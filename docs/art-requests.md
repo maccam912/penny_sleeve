@@ -1,6 +1,14 @@
 # Card art and prompts
 
-The five sets use 130 object paintings, 30 settings and [one shared back](../art/back.png). Built-in OpenAI image generation repainted the original Blender renders and created the settings. The game adds the title, frame, depth and moving foil separately.
+## Stormlands and Far Skies
+
+**Spoilers ahead.** Built-in ImageGen produced the [original atlases](../art/skies) from this [prompt set](../art/skies/prompts.json). Each sheet has three rows of three square paintings, read left to right. The first 25 paintings in each set match the order in [the catalog](../data/legends.json). The next is the Gold, and the final painting uses a style reserved for its alternate print. Keep those final paintings off packaging and regular binder sheets.
+
+To reprint the weather sets, run `tools/add_art.sh skies` in a graphical session with Godot 4.8, Pillow, NumPy, SciPy and Playwright Chromium. The [atlas cutter](../tools/cut_skies.gd) extracts individual textures. The [printer](../tools/print/skies.py) sets names, flavor text, weather type and power, then prints the boxes, wrappers and edition marks. Godot renders the numbered binder sheets with the actual card shader. To test a single picture, run `tools/shot.sh lab one 130`.
+
+## Classics
+
+The five original sets use 130 object paintings, 30 settings and [one shared back](../art/back.png). Built-in OpenAI image generation repainted the original Blender renders and created the settings. The game adds the title, frame, depth and moving foil separately.
 
 ## Replacing a painting
 

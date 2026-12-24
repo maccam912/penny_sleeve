@@ -345,7 +345,7 @@ func _toss_wrapper() -> void:
 		old.size = _pack_size.lerp(_pack_size * 0.62, away)
 		old.height = 10.0 + sin(away * PI) * 60.0
 	, 0.0, 1.0, 0.42)
-	var kind := box
+	var kind := Catalog.tier(box)
 	tween.tween_callback(func() -> void:
 		old.queue_free()
 		game.table.add_litter(kind))
@@ -369,9 +369,9 @@ func _push_off() -> void:
 		_fly(view, result["to"], fling, func() -> void: put_down.emit(result))
 		game.learned("push")
 	else:
-		# Two good cards in one pack. This one waits at the side until the last one is dealt with.
+		# Keep every sellable card within reach until the entire stack is revealed.
 		aside.append(view)
-		var spot := Vector2(-_card_size.x * 0.20, _hold_center.y - 40.0)
+		var spot := Vector2(-_card_size.x * 0.20, _hold_center.y - 45.0 + 48.0 * (aside.size() - 1))
 		var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tween.tween_property(view, "position", spot, 0.3)
 		tween.tween_property(view, "rotation", -0.12, 0.3)
@@ -442,8 +442,42 @@ func _reveal(last: bool) -> void:
 			_hold_flash = 1.0
 		Catalog.Rarity.GOLD:
 			_gold(card, view)
+		Catalog.Rarity.MISPRINT, Catalog.Rarity.PRISM, Catalog.Rarity.ALT_ART:
+			_printing(card, view)
 	if last:
 		_hold(false)
+
+
+## Let the unlisted card catch the light before the keep and sell targets appear.
+func _printing(card: int, view: CardView) -> void:
+	var rarity := Catalog.rarity(card)
+	var color: Color = Look.RARITY[rarity]
+	var fx := game.fx
+	var special := rarity == Catalog.Rarity.ALT_ART
+	busy = 0.55 if special else 0.28
+	fx.calm()
+	fx.show_wall(card)
+	fx.dark = 0.82
+	fx.backdrop = 0.36
+	game.sound.hush(busy - 0.06)
+	view.dim = 0.5
+	var tween := create_tween()
+	tween.tween_interval(busy - 0.05)
+	tween.tween_callback(func() -> void:
+		if not is_instance_valid(view) or not view in cards:
+			return
+		view.dim = 1.0
+		game.sound.play("gold" if special else "bleed", -1.0, 1.12 if special else 0.82)
+		game.buzz.pattern([[0.0, 50, 0.6], [0.10, 60, 0.8], [0.12, 160, 1.0]])
+		fx.ray_burst(1.8 if special else 1.1)
+		fx.rays(_hold_center, color, 0.68)
+		fx.flash(0.55)
+		for side in [-1, 1]:
+			var at := _hold_center + Vector2(side * _card_size.x * 0.46, 0)
+			fx.glint(at, 105, color)
+			fx.bits(at, 50 if special else 20, [color, Look.INK, Look.GOLD if special else Look.KEEP], 650.0, 0.85)
+		game.sweep(color)
+		_hold_flash = 1.0)
 
 
 ## Everything stops for half a second. Then it doesn't.
@@ -495,6 +529,8 @@ func _label_targets() -> void:
 	elif not hud.can_keep:
 		hud.keep_text = "HAVE IT"
 		hud.keep_note = "ALREADY IN THE BINDER"
+	elif Catalog.is_extra(card):
+		hud.keep_note = "NEW PRINT  ·  " + Catalog.RARITY_NAMES[Catalog.rarity(card)].to_upper()
 	elif Catalog.slot_of(card) == Catalog.GOLD_SLOT:
 		hud.keep_note = "GOLD"
 	else:
@@ -536,8 +572,8 @@ func _choose(where: String) -> void:
 		tween.tween_interval(0.10)
 		tween.tween_callback(func() -> void:
 			var rarity := Catalog.rarity(card)
-			game.fx.coins(view.position, game.hud.cash_spot(), [3, 4, 9, 14, 30][rarity])
-			game.sound.play("coins", [-5.0, -4.0, 0.0, 1.0, 2.0][rarity])
+			game.fx.coins(view.position, game.hud.cash_spot(), [3, 4, 9, 14, 30, 18, 24, 36][rarity])
+			game.sound.play("coins", [-5.0, -4.0, 0.0, 1.0, 2.0, 1.0, 1.5, 2.0][rarity])
 			_fly(view, "sold", Vector2(-900, -200), func() -> void: put_down.emit({"to": "sold", "card": card, "cents": earned})))
 		game.learned("hold")
 	game.save()
@@ -737,7 +773,7 @@ func _tease(seen: float) -> void:
 			game.sound.hold("tease", strength * 0.9, 0.9 + strength * 0.35)
 			if strength > 0.05:
 				game.buzz.grind(strength * 0.28)
-		Catalog.Rarity.GOLD:
+		Catalog.Rarity.GOLD, Catalog.Rarity.MISPRINT, Catalog.Rarity.PRISM, Catalog.Rarity.ALT_ART:
 			game.sound.duck(smoothstep(0.02, 0.35, seen))
 
 
